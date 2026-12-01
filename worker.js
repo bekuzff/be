@@ -721,6 +721,10 @@ async function handleMasterBot(update, env, workerOrigin) {
 
     const lang = uRow.lang || "uz";
     const userPlan = resolveUserPlan(uRow);
+    if (data === "my_bots") {
+      await tgApi(masterToken(env), "answerCallbackQuery", { callback_query_id: cb.id });
+      return sendOwnedBots(env, chatId, userId, lang);
+    }
 
     if (userId === ADMIN_ID) {
       if (data === "adm_panel") {
@@ -985,7 +989,7 @@ async function handleMasterBot(update, env, workerOrigin) {
       });
     } else if (data.startsWith("tpl_cat:")) {
       const [, botId, catKey, pageStr] = data.split(":");
-      await sendTemplatePage(env, chatId, botId, catKey, Number(pageStr || 0));
+      await sendTemplatePage(env, chatId, botId, catKey, Number(pageStr || 0), userPlan);
     } else if (data.startsWith("pick_tpl:")) {
       const [, botIdStr, tplId] = data.split(":");
       const botId = Number(botIdStr);
@@ -1002,6 +1006,7 @@ async function handleMasterBot(update, env, workerOrigin) {
         });
       } else {
         const botCfg = {};
+        botCfg.awaiting_template = false;
         botCfg.tpl_id = tplObj.id;
         botCfg.tpl = tplObj.engine;
         botCfg.btn1 = tplObj.btn1;
@@ -1010,6 +1015,7 @@ async function handleMasterBot(update, env, workerOrigin) {
         await runtimeCall(env, botRow, "template", { patch: botCfg });
         await tgApi(masterToken(env), "sendMessage", {
           chat_id: chatId,
+          reply_markup: { inline_keyboard: [[{ text: ({uz:"🤖 Botni ochish",ru:"🤖 Открыть бота",en:"🤖 Open bot"})[lang] || "🤖 Botni ochish", url: "https://t.me/" + botRow.username }]] },
           text: t(lang, "tpl_applied", {
             username: botRow.username,
             no: tplObj.no,
@@ -1368,15 +1374,7 @@ async function handleMasterBot(update, env, workerOrigin) {
   }
 
   if ([LANGS.uz.btn_my, LANGS.ru.btn_my, LANGS.en.btn_my].includes(text)) {
-    const resBots = await env.DB.prepare(`SELECT bot_id, username FROM bots WHERE owner_id = ? ORDER BY created_at DESC`).bind(userId).all();
-    const userBots = resBots.results || [];
-    if (!userBots.length) return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: t(lang, "no_bots") });
-    return tgApi(masterToken(env), "sendMessage", {
-      chat_id: chatId,
-      text: t(lang, "your_bots"),
-      parse_mode: "HTML",
-      reply_markup: { inline_keyboard: userBots.map((b) => [{ text: `🤖 @${b.username}`, callback_data: `cfg:${b.bot_id}` }]) }
-    });
+    return sendOwnedBots(env, chatId, userId, lang);
   }
 
   if ([LANGS.uz.btn_tpl, LANGS.ru.btn_tpl, LANGS.en.btn_tpl].includes(text)) {
@@ -1467,6 +1465,7 @@ async function handleMasterBot(update, env, workerOrigin) {
       id: botInfo.id,
       username: botInfo.username,
       owner_id: userId,
+      awaiting_template: true,
       tpl_id: "support_desk",
       tpl: "support",
       btn1: "💬 Adminga Yozish",
@@ -1505,6 +1504,7 @@ async function handleMasterBot(update, env, workerOrigin) {
 
     return tgApi(masterToken(env), "sendMessage", {
       chat_id: chatId,
+      reply_markup: { inline_keyboard: [[{ text: t(lang, "btn_my"), callback_data: "my_bots" }]] },
       text: t(lang, "bot_connected", { username: botInfo.username }),
       parse_mode: "HTML"
     });
@@ -1523,6 +1523,18 @@ async function sendLanguagePicker(env, chatId) {
         { text: "🇬🇧 English", callback_data: "set_lang:en" }
       ]]
     }
+  });
+}
+
+async function sendOwnedBots(env, chatId, userId, lang) {
+  const resBots = await env.DB.prepare(`SELECT bot_id, username FROM bots WHERE owner_id = ? ORDER BY created_at DESC`).bind(userId).all();
+  const userBots = resBots.results || [];
+  if (!userBots.length) return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: t(lang, "no_bots") });
+  return tgApi(masterToken(env), "sendMessage", {
+    chat_id: chatId,
+    text: t(lang, "your_bots"),
+    parse_mode: "HTML",
+    reply_markup: { inline_keyboard: userBots.map((b) => [{ text: `🤖 @${b.username}`, callback_data: `cfg:${b.bot_id}` }]) }
   });
 }
 
@@ -1692,7 +1704,7 @@ async function sendSuperAdminPanel(chatId, env, sys) {
   });
 }
 
-async function sendTemplatePage(env, chatId, botId, catKey, page) {
+async function sendTemplatePage(env, chatId, botId, catKey, page, userPlan) {
   const catTpls = TEMPLATES.filter((t) => t.cat === catKey);
   const perPage = 8;
   const maxPage = Math.max(0, Math.ceil(catTpls.length / perPage) - 1);
@@ -1701,7 +1713,7 @@ async function sendTemplatePage(env, chatId, botId, catKey, page) {
   const catInfo = CATEGORIES.find((c) => c.key === catKey);
 
   const rows = chunk.map((t) => [{
-    text: `#${t.no} ${t.name} [${t.tier.toUpperCase()}]`,
+    text: `${canUseTemplate(userPlan, t) ? "✅" : "🔒"} #${t.no} ${t.name} [${t.tier.toUpperCase()}]`,
     callback_data: `pick_tpl:${botId}:${t.id}`
   }]);
 
@@ -1857,6 +1869,16 @@ async function handleClientBot(botRow, update, platform, database, botCfg, saveC
   const sys = await getSysCfg(platform);
   const ownerRow = await getUserRow(platform, botRow.owner_id);
   const ownerPlan = resolveUserPlan(ownerRow);
+  if (botCfg.awaiting_template || !canUseTemplate(ownerPlan, tplObj)) {
+    const msg = update.message;
+    const notice = "Bot vaqtincha faol emas.";
+    if (update.callback_query) return tgApi(clientToken, "answerCallbackQuery", {callback_query_id:update.callback_query.id, text:notice});
+    if (msg?.chat.type === "private" && msg.text?.startsWith("/start")) {
+      const ownerNote = botCfg.awaiting_template ? "Hosting botida «Mening botlarim»ga kiring va shablon tanlang." : "Tarifingizni yangilang yoki «Mening botlarim»da tarifingizga mos shablon tanlang.";
+      return tgApi(clientToken, "sendMessage", {chat_id:msg.chat.id, text:msg.from.id === Number(botRow.owner_id) ? ownerNote : notice});
+    }
+    return;
+  }
   const itemCap = ownerPlan.meta.itemCap;
   const userCap = ownerPlan.meta.userCap;
   const footer = ownerPlan.meta.noAds ? "" : `\n\n<i>${sys.ad_footer}</i>`;
