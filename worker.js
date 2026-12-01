@@ -498,6 +498,13 @@ async function ensureDB(env) {
   await env.DB.prepare(`ALTER TABLE bot_users ADD COLUMN best_score INTEGER DEFAULT 0`).run().catch(() => {});
   await env.DB.prepare(`ALTER TABLE bot_users ADD COLUMN ref_count INTEGER DEFAULT 0`).run().catch(() => {});
   await env.DB.prepare(`ALTER TABLE bot_users ADD COLUMN joined_at INTEGER DEFAULT 0`).run().catch(() => {});
+  const columns = (await env.DB.prepare("PRAGMA table_info(bots)").all()).results;
+  for (const field of ["local_ready", "order_count"]) {
+    if (!columns.some(column => column.name === field)) {
+      try { await env.DB.prepare("ALTER TABLE bots ADD COLUMN " + field + " INTEGER DEFAULT 0").run(); }
+      catch (error) { if (!String(error).includes("duplicate column")) throw error; }
+    }
+  }
   dbReady = true;
 }
 
@@ -587,6 +594,18 @@ function getTplObj(botCfg) {
 // =========================================================================
 // HTTP ENTRYPOINT
 // =========================================================================
+function hostingPage(sys) {
+  const cards = Object.entries(TIER_META).map(([tier, plan]) => {
+    const cost = tier === "free" ? plan.defaultPrice30 : sys.prices30[tier];
+    const day = tier === "free" ? plan.defaultPrice1 : sys.prices1[tier];
+    return `<article><h2>${esc(plan.label)}</h2><strong>${esc(String(cost))}</strong><small>30 kun uchun</small><dl><dt>1 kun</dt><dd>${esc(String(day))}</dd><dt>Botlar soni</dt><dd>${Number(sys.limits[tier])}</dd></dl></article>`;
+  }).join("");
+  return new Response(`<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BEKUZ · Bot hosting</title><style>
+*{box-sizing:border-box}body{margin:0;background:#101322;color:#f2f2fa;font:16px/1.55 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:48px 22px}header{border-bottom:1px solid #40435d;padding-bottom:18px;font-weight:750}h1{font-size:clamp(32px,6vw,64px);letter-spacing:-.05em;margin:38px 0 14px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:24px 0 38px}article,details{background:#1b1e32;border:1px solid #373b55;border-radius:16px;padding:20px}h2{font-size:15px;color:#ccbbff}strong{display:block;font-size:25px}small,dt,p{color:#bbc0da}dl{border-top:1px solid #393d55;padding-top:14px;display:grid;grid-template-columns:1fr auto;gap:6px}dd{margin:0}summary,button{cursor:pointer;font-weight:650}input,button{border-radius:8px;font:inherit;padding:10px;margin:5px 0}button{background:#c5b0ff;color:#1c1235;border:0}input{max-width:100%;background:#111423;color:white;border:1px solid #717694}output{display:block}</style>
+<main><header>BEKUZ / Bot hosting</header><h1>Hosting tariflari</h1><section>${cards}</section><details><summary>Administrator · Webhook ulash</summary><p>Master botni shu Worker manziliga ulash uchun Cloudflare’da saqlangan WEBHOOK_SECRET qiymatini kiriting.</p><form><label>Maxfiy kalit<br><input type="password" required autocomplete="off"></label> <button>Webhook’ni ulash</button></form><output role="status"></output></details></main>
+<script>const form=document.querySelector('form'),statusBox=document.querySelector('output');form.onsubmit=async e=>{e.preventDefault();const field=form.querySelector('input'),button=form.querySelector('button');button.disabled=true;statusBox.textContent='Ulanmoqda…';try{const response=await fetch('/init',{method:'POST',headers:{Authorization:'Bearer '+field.value}});field.value='';statusBox.textContent=response.ok?'Telegram webhook ulandi. Botda /start bosing.':response.status===403?'Maxfiy kalitni tekshiring.':'Ulanmadi. Worker sozlamalari va MASTER_TOKEN qiymatini tekshiring.'}catch{statusBox.textContent='Tarmoq xatosi. Qayta urinib ko‘ring.'}finally{button.disabled=false}};</script></html>`,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-frame-options":"DENY","referrer-policy":"no-referrer"}});
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -594,11 +613,13 @@ export default {
 
     if (url.pathname === "/init") {
       if (!env.WEBHOOK_SECRET || request.headers.get("Authorization") !== `Bearer ${env.WEBHOOK_SECRET}`) return new Response("Forbidden", { status: 403 });
+      if (!env.BOT_RUNTIME || !env.DB || !env.MASTER_TOKEN || !/^[A-Za-z0-9_-]{1,256}$/.test(env.WEBHOOK_SECRET)) return new Response("Worker sozlamalari to‘liq emas", {status:503});
       await ensureDB(env);
       const res = await tgApi(bindings.MASTER_TOKEN, "setWebhook", { url: `${workerOrigin}/master`, secret_token: env.WEBHOOK_SECRET });
-      return new Response("BEKUZ PRIME ULTIMATE v15.0 (101 Enhanced Engines + SQL Orders + Guard + Quiz + Booking) ulandi: " + JSON.stringify(res));
+      return Response.json({ok: res.ok === true}, {status: res.ok ? 200 : 502});
     }
 
+    if (request.method === "GET" && url.pathname === "/") return hostingPage(await getSysCfg(env));
     if (request.method !== "POST") {
       return new Response("Bekuz PRIME ULTIMATE SaaS Platform v15.0 — 24/7 Active!", { status: 200 });
     }
@@ -614,16 +635,17 @@ export default {
 
     const clientRoute = /^\/client-bot\/(\d+)$/.exec(url.pathname);
     if (clientRoute) {
-      const row = await env.DB.prepare("SELECT token FROM bots WHERE bot_id = ?").bind(Number(clientRoute[1])).first();
+      await ensureDB(env);
+      const row = await env.DB.prepare("SELECT * FROM bots WHERE bot_id = ?").bind(Number(clientRoute[1])).first();
       if (!row || request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== await clientWebhookSecret(row.token)) return new Response("Forbidden", { status: 403 });
-      await handleClientBot(row.token, update, env);
-      return new Response("OK");
+      return runtimeCall(env, row, "update", { update });
     }
 
     if (url.pathname.startsWith("/client/")) {
+      await ensureDB(env);
       const clientToken = url.pathname.replace("/client/", "");
-      await handleClientBot(clientToken, update, env);
-      return new Response("OK");
+      const row = await env.DB.prepare("SELECT * FROM bots WHERE token = ?").bind(clientToken).first();
+      return row ? runtimeCall(env, row, "update", { update }) : new Response("Not found", { status: 404 });
     }
 
     return new Response("OK");
@@ -955,13 +977,13 @@ async function handleMasterBot(update, env, workerOrigin) {
           reply_markup: { inline_keyboard: [[{ text: t(lang, "see_tariffs"), callback_data: "open_tariffs" }]] }
         });
       } else {
-        const botCfg = JSON.parse(botRow.cfg);
+        const botCfg = {};
         botCfg.tpl_id = tplObj.id;
         botCfg.tpl = tplObj.engine;
         botCfg.btn1 = tplObj.btn1;
         botCfg.btn2 = tplObj.btn2;
         botCfg.welcome = `👋 <b>${tplObj.name}</b>\n<i>${tplObj.note}</i>`;
-        await env.DB.prepare(`UPDATE bots SET cfg = ? WHERE bot_id = ?`).bind(JSON.stringify(botCfg), botId).run();
+        await runtimeCall(env, botRow, "template", { patch: botCfg });
         await tgApi(bindings.MASTER_TOKEN, "sendMessage", {
           chat_id: chatId,
           text: t(lang, "tpl_applied", {
@@ -1376,7 +1398,7 @@ async function handleMasterBot(update, env, workerOrigin) {
   if ([LANGS.uz.btn_stat, LANGS.ru.btn_stat, LANGS.en.btn_stat].includes(text)) {
     const uCnt = await env.DB.prepare(`SELECT COUNT(*) AS c FROM users`).first();
     const bCnt = await env.DB.prepare(`SELECT COUNT(*) AS c FROM bots`).first();
-    const oCnt = await env.DB.prepare(`SELECT COUNT(*) AS c FROM bot_orders`).first();
+    const oCnt = await env.DB.prepare(`SELECT (SELECT COUNT(*) FROM bot_orders) + COALESCE((SELECT SUM(order_count) FROM bots),0) AS c`).first();
     return tgApi(bindings.MASTER_TOKEN, "sendMessage", {
       chat_id: chatId,
       text:
@@ -1420,7 +1442,6 @@ async function handleMasterBot(update, env, workerOrigin) {
     const botCfg = {
       id: botInfo.id,
       username: botInfo.username,
-      token: text,
       owner_id: userId,
       tpl_id: "support_desk",
       tpl: "support",
@@ -1447,7 +1468,7 @@ async function handleMasterBot(update, env, workerOrigin) {
     ).bind(botInfo.id, botInfo.username, text, userId, JSON.stringify(botCfg), Date.now()).run();
 
     if (!inserted.meta.changes) {
-      const refreshed = await env.DB.prepare("UPDATE bots SET username = ?, token = ?, cfg = json_set(cfg, '$.token', ?, '$.username', ?) WHERE bot_id = ? AND owner_id = ?").bind(botInfo.username, text, text, botInfo.username, botInfo.id, userId).run();
+      const refreshed = await env.DB.prepare("UPDATE bots SET username = ?, token = ? WHERE bot_id = ? AND owner_id = ?").bind(botInfo.username, text, botInfo.id, userId).run();
       await env.DB.prepare("UPDATE users SET state = '' WHERE user_id = ?").bind(userId).run();
       return tgApi(bindings.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: refreshed.meta.changes ? "Bot qayta ulandi. Sozlamalar saqlandi." : "Bu bot boshqa hisobga ulangan." });
     }
@@ -1679,35 +1700,143 @@ async function deleteClientBot(env, botId, userId, forceAdmin) {
   if (!botRow) return false;
   if (!forceAdmin && Number(botRow.owner_id) !== Number(userId)) return false;
   await tgApi(botRow.token, "deleteWebhook");
-  await env.DB.prepare(`DELETE FROM bots WHERE bot_id = ?`).bind(Number(botId)).run();
-  await env.DB.prepare(`DELETE FROM bot_users WHERE bot_id = ?`).bind(Number(botId)).run();
-  await env.DB.prepare(`DELETE FROM bot_orders WHERE bot_id = ?`).bind(Number(botId)).run();
+  await env.DB.batch(["bot_users", "bot_orders", "bots"].map(table => env.DB.prepare("DELETE FROM " + table + " WHERE bot_id = ?").bind(Number(botId))));
+  await runtimeCall(env, botRow, "purge");
   return true;
 }
 
 // =========================================================================
 // 2. MIJOZ BOTLARI (PRIME ULTIMATE — 11 TA MUKAMMAL DVIGATEL)
 // =========================================================================
-async function handleClientBot(clientToken, update, env) {
-  await ensureDB(env);
-  const botRow = await env.DB.prepare(`SELECT * FROM bots WHERE token = ?`).bind(clientToken).first();
-  if (!botRow) return;
 
-  const botCfg = JSON.parse(botRow.cfg);
+function runtimeFor(env, row) {
+  const name = row.bot_id + "/" + row.created_at;
+  return env.BOT_RUNTIME.get(env.BOT_RUNTIME.idFromName(name));
+}
+
+async function runtimeCall(env, row, action, payload = {}) {
+  const response = await runtimeFor(env, row).fetch("https://bot.internal/" + action, {
+    method: "POST", body: JSON.stringify({ botId: row.bot_id, generation: row.created_at, ...payload })
+  });
+  if (!response.ok) throw new Error("Bot xizmatida xatolik");
+  return response;
+}
+
+function localDatabase(sql) {
+  return { prepare(query) {
+    function statement(values) {
+      return {
+        bind(...args) { return statement(args); },
+        first() { return sql.exec(query, ...values).toArray()[0] ?? null; },
+        all() { return { results: sql.exec(query, ...values).toArray() }; },
+        run() {
+          sql.exec(query, ...values).toArray();
+          return { meta: sql.exec("SELECT changes() AS changes, last_insert_rowid() AS last_row_id").one() };
+        }
+      };
+    }
+    return statement([]);
+  } };
+}
+
+export class BotRuntime {
+  constructor(ctx, env) {
+    this.ctx = ctx;
+    this.env = env;
+    this.sql = ctx.storage.sql;
+    this.queue = Promise.resolve();
+  }
+
+  async fetch(request) {
+    const body = request.json();
+    const action = new URL(request.url).pathname;
+    const task = this.queue.then(async () => this.process(action, await body));
+    this.queue = task.catch(() => {});
+    return task;
+  }
+
+  async initialize(row) {
+    if (this.ready && row.local_ready) return;
+    const sql = this.sql;
+    sql.exec("CREATE TABLE IF NOT EXISTS bot_users (\n      bot_id INTEGER,\n      user_id INTEGER,\n      name TEXT DEFAULT '',\n      balance INTEGER DEFAULT 0,\n      best_score INTEGER DEFAULT 0,\n      ref_count INTEGER DEFAULT 0,\n      voted INTEGER DEFAULT 0,\n      state TEXT DEFAULT '',\n      draft TEXT DEFAULT '',\n      joined_at INTEGER DEFAULT 0,\n      PRIMARY KEY (bot_id, user_id)\n    )");
+    sql.exec("CREATE TABLE IF NOT EXISTS bot_orders (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      bot_id INTEGER,\n      user_id INTEGER,\n      user_name TEXT,\n      kind TEXT,\n      title TEXT,\n      details TEXT,\n      amount INTEGER DEFAULT 0,\n      status TEXT DEFAULT 'pending',\n      created_at INTEGER\n    )");
+    sql.exec("CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY, cfg TEXT NOT NULL)");
+    sql.exec("CREATE TABLE IF NOT EXISTS updates (id INTEGER PRIMARY KEY, at INTEGER NOT NULL)");
+    if (sql.exec("SELECT id FROM settings LIMIT 1").toArray().length === 0) {
+      for (const [table, key] of [["bot_users","user_id"], ["bot_orders","id"]]) {
+        let cursor = sql.exec("SELECT COALESCE(MAX(" + key + "),0) AS n FROM " + table).one().n;
+        while (true) {
+          const { results } = await this.env.DB.prepare("SELECT * FROM " + table + " WHERE bot_id = ? AND " + key + " > ? ORDER BY " + key + " LIMIT 128").bind(row.bot_id, cursor).all();
+          if (!results.length) break;
+          this.ctx.storage.transactionSync(() => {
+            for (const item of results) {
+              const columns = Object.keys(item);
+              sql.exec("INSERT INTO " + table + " (" + columns.join(",") + ") VALUES (" + columns.map(() => "?").join(",") + ")", ...Object.values(item));
+            }
+          });
+          cursor = results[results.length - 1][key];
+        }
+      }
+      const config = JSON.parse(row.cfg);
+      delete config.token;
+      sql.exec("INSERT INTO settings VALUES (1, ?)", JSON.stringify(config));
+    }
+    if (!row.local_ready) {
+      const cfg = JSON.parse(sql.exec("SELECT cfg FROM settings").one().cfg);
+      const count = sql.exec("SELECT count(*) AS n FROM bot_orders").one().n;
+      await this.env.DB.batch([
+        this.env.DB.prepare("UPDATE bots SET cfg = ?, local_ready = 1, order_count = ? WHERE bot_id = ?").bind(JSON.stringify({tpl_id:cfg.tpl_id,tpl:cfg.tpl}),count,row.bot_id),
+        ...["bot_orders","bot_users"].map(table => this.env.DB.prepare("DELETE FROM " + table + " WHERE bot_id = ?").bind(row.bot_id))
+      ]);
+    }
+    this.ready = true;
+  }
+
+  async process(action, data) {
+    if (action === "/purge") {
+      this.ready = false;
+      await this.ctx.storage.deleteAll();
+      return new Response("OK");
+    }
+    const row = await this.env.DB.prepare("SELECT * FROM bots WHERE bot_id = ? AND created_at = ?").bind(data.botId, data.generation).first();
+    if (!row) return new Response("OK");
+    await this.initialize(row);
+    const config = JSON.parse(this.sql.exec("SELECT cfg FROM settings WHERE id = 1").one().cfg);
+    const save = () => this.sql.exec("UPDATE settings SET cfg = ? WHERE id = 1", JSON.stringify(config));
+    if (action === "/template") {
+      Object.assign(config, data.patch);
+      save();
+      await this.env.DB.prepare("UPDATE bots SET cfg = ? WHERE bot_id = ? AND created_at = ?").bind(JSON.stringify({tpl_id:config.tpl_id,tpl:config.tpl}),row.bot_id,row.created_at).run();
+    } else if (action === "/update") {
+      const id = data.update.update_id;
+      if (!Number.isSafeInteger(id)) return new Response("Invalid update", {status:400});
+      if (!this.sql.exec("SELECT id FROM updates WHERE id = ?", id).toArray().length) {
+        await handleClientBot(row, data.update, this.env, localDatabase(this.sql), config, save);
+        this.sql.exec("INSERT INTO updates VALUES (?, ?)", id, Date.now());
+        this.sql.exec("DELETE FROM updates WHERE at < ?", Date.now() - 172800000);
+      }
+      const count = this.sql.exec("SELECT count(*) AS n FROM bot_orders").one().n;
+      if (row.order_count !== count) await this.env.DB.prepare("UPDATE bots SET order_count = ? WHERE bot_id = ? AND created_at = ?").bind(count,row.bot_id,row.created_at).run();
+    }
+    return new Response("OK");
+  }
+}
+
+async function handleClientBot(botRow, update, platform, database, botCfg, saveCfg) {
+  const env = { DB: database };
+  const clientToken = botRow.token;
   const botId = Number(botRow.bot_id);
   const tplObj = getTplObj(botCfg);
   const btn1Label = botCfg.btn1 || tplObj.btn1;
   const btn2Label = botCfg.btn2 || tplObj.btn2;
-  const sys = await getSysCfg(env);
-  const ownerRow = await getUserRow(env, botRow.owner_id);
+  const sys = await getSysCfg(platform);
+  const ownerRow = await getUserRow(platform, botRow.owner_id);
   const ownerPlan = resolveUserPlan(ownerRow);
   const itemCap = ownerPlan.meta.itemCap;
   const userCap = ownerPlan.meta.userCap;
   const footer = ownerPlan.meta.noAds ? "" : `\n\n<i>${sys.ad_footer}</i>`;
 
-  const saveCfg = async () => {
-    await env.DB.prepare(`UPDATE bots SET cfg = ? WHERE bot_id = ?`).bind(JSON.stringify(botCfg), botId).run();
-  };
+
 
   if (update.callback_query) {
     const cb = update.callback_query;
