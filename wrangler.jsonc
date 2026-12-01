@@ -1,0 +1,21 @@
+{
+  // Mavjud Worker'ning Cloudflare'dagi nomini yozing.
+  "name": "bekuz-hosting",
+  "main": "worker.js",
+  "compatibility_date": "2026-04-01",
+  "keep_vars": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bekuz_db",
+      // Cloudflare > D1 > bekuz_db sahifasidan Database ID ni ko'chiring.
+      "database_id": "BEKUZ_DB_DATABASE_ID"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "BOT_RUNTIME", "class_name": "BotRuntime" }]
+  },
+  "migrations": [
+    { "tag": "bot-runtime-v1", "new_sqlite_classes": ["BotRuntime"] }
+  ]
+}
