@@ -4,7 +4,8 @@
 const BOT_TOKEN = "BOT_TOKENNI_SHU_YERGA_QOYING";
 
 function masterToken(env) {
-  return env.MASTER_TOKEN || (BOT_TOKEN === "BOT_TOKENNI_SHU_YERGA_QOYING" ? "" : BOT_TOKEN.trim());
+  const token = (env.MASTER_TOKEN || BOT_TOKEN).trim();
+  return /^\d+:[A-Za-z0-9_-]+$/.test(token) ? token : "";
 }
 const ADMIN_ID = 8372285180;
 // =====================================================
@@ -611,14 +612,15 @@ async function masterWebhookSecret(env) {
 
 async function maintainWebhook(env, force = false) {
   const token = masterToken(env);
-  if (!token || !env.DB) throw new Error("BOT_TOKEN va DB sozlamalarini tekshiring.");
+  if (!token) throw new Error("MASTER_TOKEN yoki BOT_TOKEN qiymati xato.");
+  if (!env.DB) throw new Error("DB bindingini bekuz_db bazasiga ulang.");
   const url = (env.WORKER_ORIGIN || TELEGRAM_WORKER_ORIGIN) + "/master";
   const secret = await masterWebhookSecret(env);
   const fingerprint = await clientWebhookSecret(JSON.stringify([url, secret, token]));
   await ensureDB(env);
   const stored = await env.DB.prepare("SELECT v FROM sys_settings WHERE k='master_webhook_version'").first();
   const info = await tgApi(token, "getWebhookInfo");
-  if (!info.ok) throw new Error("Telegram bot tokenini tekshiring.");
+  if (!info.ok) throw new Error("Telegram getWebhookInfo: " + info.error_code + ". Faol bot tokenini tekshiring.");
   if (force || stored?.v !== fingerprint || info.result.url !== url) {
     const result = await tgApi(token, "setWebhook", {url, secret_token:secret});
     if (!result.ok) throw new Error("Telegram webhookni qabul qilmadi: " + result.error_code);
