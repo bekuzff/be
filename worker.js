@@ -308,115 +308,115 @@ const TEMPLATES = buildPrimeTemplates();
 
 function buildPrimeTemplates() {
   const defs = [
-    ["shop", "mini_market", "Mini Market Boti", "free", "market", "🛍 Katalog", "🛒 Savatcha", "Tovar", "Yetkazish manzili", "24/7 avtomatik savdo, savatcha va buyurtmalar tarixi"],
-    ["shop", "clothing_store", "Kiyim-kechak Do'koni", "plus", "market", "👕 Kiyimlar", "🛒 Savatcha", "Kiyim", "Razmer, rang va manzil", "Razmer, rang tanlash va tezkor kuryer yetkazishi"],
-    ["shop", "electronics_shop", "Texnika & Gadjet Do'koni", "plus", "market", "📱 Gadjetlar", "🛒 Savatcha", "Gadjet", "Yetkazish manzili", "Kafolatli texnika, rasmli katalog va onlayn to'lov"],
-    ["shop", "food_delivery", "Fast-Food & Yetkazish", "pro", "market", "🍔 Menyu", "🛒 Savatcha", "Taom", "Aniq manzil / Mo'ljal", "Issiq taomlar menyusi va tezkor yetkazib berish"],
-    ["shop", "bakery_order", "Qandolat & Tort Buyurtma", "plus", "market", "🎂 Tortlar", "🛒 Savatcha", "Tort", "Tort ustidagi yozuv va manzil", "Maxsus bayram tortlari va shirinliklar buyurtmasi"],
-    ["shop", "flowers_shop", "Gullar & Sovg'alar", "plus", "market", "💐 Guldastalar", "🛒 Savatcha", "Guldasta", "Oluvchi manzili va tabrik matni", "Yaqinlaringiz uchun guldasta va sovg'a yetkazish"],
-    ["shop", "perfume_store", "Parfyumeriya Do'koni", "pro", "market", "🧴 Atrlar", "🛒 Savatcha", "Atr", "Yetkazish manzili", "Original parfyumeriya va testerlar katalogi"],
-    ["shop", "cosmetics_shop", "Kosmetika & Parvarish", "pro", "market", "💄 Kosmetika", "🛒 Savatcha", "Vosita", "Yetkazish manzili", "Go'zallik va parvarish vositalari do'koni"],
-    ["shop", "auto_parts", "Avto Ehtiyot Qismlar", "pro", "market", "⚙️ Zapchastlar", "🛒 Savatcha", "Detal", "Avto modeli va manzil", "Avtomobil ehtiyot qismlari katalogi va buyurtma"],
-    ["shop", "furniture_cat", "Mebel Katalog Boti", "ultra", "market", "🛋 Mebellar", "🛒 Savatcha", "Mebel", "O'lcham, rang va manzil", "Zamonaviy mebellar va individual buyurtma"],
-    ["shop", "wholesale_b2b", "Ulgurji Savdo (B2B)", "ultra", "market", "📦 Optom Katalog", "🛒 Savatcha", "Partiya", "Do'kon nomi va manzili", "Katta partiyadagi ulgurji (optom) savdo tizimi"],
-    ["shop", "digital_goods", "Raqamli Mahsulotlar", "pro", "market", "💾 Raqamli Tovar", "🛒 Savatcha", "Mahsulot", "Telegram @username yoki Email", "Elektron mahsulotlar va raqamli tovarlar sotuvi"],
-    ["shop", "books_store", "Kitoblar Do'koni", "plus", "market", "📚 Kitoblar", "🛒 Savatcha", "Kitob", "Viloyat/Shahar va manzil", "Bestseller kitoblar va pochta orqali yetkazish"],
-    ["shop", "pharmacy_req", "Dorixona Buyurtma", "pro", "market", "💊 Vositalar", "🛒 Savatcha", "Preparat", "Yetkazish manzili", "Dori-darmon va tibbiy vositalar buyurtmasi"],
-    ["shop", "grocery_express", "Oziq-ovqat Express", "pro", "market", "🥦 Mahsulotlar", "🛒 Savatcha", "Mahsulot", "Uy manzili va podyezd", "Uygacha 30 daqiqada oziq-ovqat yetkazish"],
-    ["shop", "jewelry_cat", "Zargarlik Katalogi", "ultra", "market", "💍 Taqinchoqlar", "🛒 Savatcha", "Taqinchoq", "Yetkazish manzili", "Eksklyuziv tilla va kumush taqinchoqlar"],
-    ["shop", "shoes_store", "Poyabzal Do'koni", "plus", "market", "👟 Poyabzal", "🛒 Savatcha", "Poyabzal", "Oyoq o'lchami (razmer) va manzil", "Barcha o'lchamdagi erkaklar va ayollar poyabzali"],
-    ["shop", "kids_toys", "Bolalar O'yinchoqlari", "plus", "market", "🧸 O'yinchoqlar", "🛒 Savatcha", "O'yinchoq", "Yetkazish manzili", "Bolalar uchun rivojlantiruvchi o'yinchoqlar"],
-    ["shop", "sport_goods", "Sport Tovarlari", "pro", "market", "🏋️ Sport Anjom", "🛒 Savatcha", "Anjom", "Yetkazish manzili", "Professional sport anjomlari va kiyimlari"],
-    ["shop", "promo_catalog", "Chegirma & Aksiya Boti", "pro", "market", "🔥 Aksiya Tovar", "🛒 Savatcha", "Aksiya", "Yetkazish manzili", "Qaynoq chegirmalar va promokodli savdo markazi"],
+    ["shop", "mini_market", "Mini Market Boti", "free", "market", "🛍 Katalog", "🛒 Savatcha", "Tovar", "Yetkazish manzili", "24/7 avtomatik savdo, savatcha va buyurtmalar tarixi", "Ro‘yxat yuborish", "Qaysi mahsulotlardan qancha kerak? Miqdor va o‘lchov birligini yozing."],
+    ["shop", "clothing_store", "Kiyim-kechak Do'koni", "plus", "market", "👕 Kiyimlar", "🛒 Savatcha", "Kiyim", "Razmer, rang va manzil", "Razmer, rang tanlash va tezkor kuryer yetkazishi", "O‘lcham so‘rash", "Kiyim nomi, razmer va rangni yozing."],
+    ["shop", "electronics_shop", "Texnika & Gadjet Do'koni", "plus", "market", "📱 Gadjetlar", "🛒 Savatcha", "Gadjet", "Yetkazish manzili", "Kafolatli texnika, rasmli katalog va onlayn to'lov", "Mosligini tekshirish", "Gadjet va u bilan ishlatmoqchi bo‘lgan qurilma modelini yozing."],
+    ["shop", "food_delivery", "Fast-Food & Yetkazish", "pro", "market", "🍔 Menyu", "🛒 Savatcha", "Taom", "Aniq manzil / Mo'ljal", "Issiq taomlar menyusi va tezkor yetkazib berish", "Taomga izoh", "Qaysi taom va qanday o‘zgartirish kerak?"],
+    ["shop", "bakery_order", "Qandolat & Tort Buyurtma", "plus", "market", "🎂 Tortlar", "🛒 Savatcha", "Tort", "Tort ustidagi yozuv va manzil", "Maxsus bayram tortlari va shirinliklar buyurtmasi", "Tort eskizi", "Tort vazni, bayram sanasi va ustiga yoziladigan matnni yozing."],
+    ["shop", "flowers_shop", "Gullar & Sovg'alar", "plus", "market", "💐 Guldastalar", "🛒 Savatcha", "Guldasta", "Oluvchi manzili va tabrik matni", "Yaqinlaringiz uchun guldasta va sovg'a yetkazish", "Guldasta tuzish", "Gullar, ranglar va tabrik matnini yozing."],
+    ["shop", "perfume_store", "Parfyumeriya Do'koni", "pro", "market", "🧴 Atrlar", "🛒 Savatcha", "Atr", "Yetkazish manzili", "Original parfyumeriya va testerlar katalogi", "Iforga buyurtma", "Qanday hidlar yoqadi va qancha ml kerak?"],
+    ["shop", "cosmetics_shop", "Kosmetika & Parvarish", "pro", "market", "💄 Kosmetika", "🛒 Savatcha", "Vosita", "Yetkazish manzili", "Go'zallik va parvarish vositalari do'koni", "Vosita so‘rash", "Qaysi vosita, brend yoki rangni izlayapsiz?"],
+    ["shop", "auto_parts", "Avto Ehtiyot Qismlar", "pro", "market", "⚙️ Zapchastlar", "🛒 Savatcha", "Detal", "Avto modeli va manzil", "Avtomobil ehtiyot qismlari katalogi va buyurtma", "Detalni topish", "Avtomobil modeli, ishlab chiqarilgan yili va kerakli detalni yozing."],
+    ["shop", "furniture_cat", "Mebel Katalog Boti", "ultra", "market", "🛋 Mebellar", "🛒 Savatcha", "Mebel", "O'lcham, rang va manzil", "Zamonaviy mebellar va individual buyurtma", "O‘lcham yuborish", "Mebel turi, eni, bo‘yi va chuqurligini santimetrda yozing."],
+    ["shop", "wholesale_b2b", "Ulgurji Savdo (B2B)", "ultra", "market", "📦 Optom Katalog", "🛒 Savatcha", "Partiya", "Do'kon nomi va manzili", "Katta partiyadagi ulgurji (optom) savdo tizimi", "Ulgurji so‘rov", "Mahsulot, partiya hajmi va yetkazish shahrini yozing."],
+    ["shop", "digital_goods", "Raqamli Mahsulotlar", "pro", "market", "💾 Raqamli Tovar", "🛒 Savatcha", "Mahsulot", "Telegram @username yoki Email", "Elektron mahsulotlar va raqamli tovarlar sotuvi", "Fayl formatini so‘rash", "Mahsulot nomi va kerakli fayl formatini yozing."],
+    ["shop", "books_store", "Kitoblar Do'koni", "plus", "market", "📚 Kitoblar", "🛒 Savatcha", "Kitob", "Viloyat/Shahar va manzil", "Bestseller kitoblar va pochta orqali yetkazish", "Kitob izlash", "Kitob nomi, muallif yoki ISBN raqamini yozing."],
+    ["shop", "pharmacy_req", "Dorixona Buyurtma", "pro", "market", "💊 Vositalar", "🛒 Savatcha", "Preparat", "Yetkazish manzili", "Dori-darmon va tibbiy vositalar buyurtmasi", "Mavjudlikni so‘rash", "Qadoqdagi mahsulot nomini yozing."],
+    ["shop", "grocery_express", "Oziq-ovqat Express", "pro", "market", "🥦 Mahsulotlar", "🛒 Savatcha", "Mahsulot", "Uy manzili va podyezd", "Uygacha 30 daqiqada oziq-ovqat yetkazish", "Xarid ro‘yxati", "Oziq-ovqat nomlari va kerakli miqdorlarini yozing."],
+    ["shop", "jewelry_cat", "Zargarlik Katalogi", "ultra", "market", "💍 Taqinchoqlar", "🛒 Savatcha", "Taqinchoq", "Yetkazish manzili", "Eksklyuziv tilla va kumush taqinchoqlar", "Buyum o‘lchami", "Taqinchoq turi, o‘lchami va materialini yozing."],
+    ["shop", "shoes_store", "Poyabzal Do'koni", "plus", "market", "👟 Poyabzal", "🛒 Savatcha", "Poyabzal", "Oyoq o'lchami (razmer) va manzil", "Barcha o'lchamdagi erkaklar va ayollar poyabzali", "Juftlikni topish", "Model, rang va poyabzal razmerini yozing."],
+    ["shop", "kids_toys", "Bolalar O'yinchoqlari", "plus", "market", "🧸 O'yinchoqlar", "🛒 Savatcha", "O'yinchoq", "Yetkazish manzili", "Bolalar uchun rivojlantiruvchi o'yinchoqlar", "Sovg‘a tanlash", "O‘yinchoq turi, yosh toifasi va budjetni yozing."],
+    ["shop", "sport_goods", "Sport Tovarlari", "pro", "market", "🏋️ Sport Anjom", "🛒 Savatcha", "Anjom", "Yetkazish manzili", "Professional sport anjomlari va kiyimlari", "Anjom tanlash", "Sport turi, anjom va o‘lchamini yozing."],
+    ["shop", "promo_catalog", "Chegirma & Aksiya Boti", "pro", "market", "🔥 Aksiya Tovar", "🛒 Savatcha", "Aksiya", "Yetkazish manzili", "Qaynoq chegirmalar va promokodli savdo markazi", "Aksiya tafsiloti", "Qaysi aksiya va qaysi mahsulot haqida savolingiz bor?"],
 
-    ["game", "ff_topup", "Free Fire Olmos Top-Up", "plus", "donat", "💎 Olmos Paketlar", "👤 Profil & Balans", "Olmos", "Free Fire Player ID (UID)", "Free Fire UID orqali 1 daqiqada tezkor olmos tushirish"],
-    ["game", "pubg_uc", "PUBG Mobile UC Do'kon", "plus", "donat", "🔫 UC Paketlar", "👤 Profil & Balans", "UC", "PUBG Character ID", "PUBG ID orqali avtomatik va tezkor UC xizmati"],
-    ["game", "mlbb_dm", "Mobile Legends Diamonds", "pro", "donat", "⚔️ Diamonds", "👤 Profil & Balans", "Diamonds", "MLBB User ID va (Server ID)", "MLBB ID va Server bo'yicha tezkor donat"],
-    ["game", "steam_keys", "Steam Kalitlar Sotuv", "pro", "autokey", "🔑 Steam Kalitlar", "👤 Profil & Balans", "Kalit", "Steam login", "To'lov tasdiqlanishi bilan avtomatik Steam kalit"],
-    ["game", "clan_rec", "Klan & Jamoa Qabul", "free", "form", "🛡 Klanga Ariza", "📋 Arizam Holati", "Ariza", "O'yin Nickname, UID va K/D", "Kuchli o'yinchilarni klanga saralab qabul qilish"],
-    ["game", "acc_market", "O'yin Akkaunt Savdo", "pro", "donat", "🎮 Akkauntlar", "👤 Profil & Balans", "Akkaunt", "Bog'lanish uchun @username", "Kafolatlangan o'yin akkauntlari savdosi"],
-    ["game", "tournament", "Turnir & Musobaqa Ro'yxat", "pro", "form", "🏆 Turnirga Ariza", "📋 Arizam Holati", "Jamoa", "Jamoa nomi va 4 ta o'yinchi UID", "Kibersport turnirlariga jamoaviy ro'yxatdan o'tish"],
-    ["game", "booster_svc", "Rank & Level Boost", "ultra", "donat", "🚀 Boost Xizmat", "👤 Profil & Balans", "Boost", "Joriy rank va @username", "Professional o'yinchilar bilan rank ko'tarish"],
-    ["game", "gift_cards", "Promokod & Sovg'a Karta", "pro", "autokey", "🎁 Sovg'a Kartalar", "👤 Profil & Balans", "Karta", "Karta turi", "Avtomatik sovg'a kartalari va promokodlar"],
-    ["game", "game_vip", "VIP Klub & Imtiyoz", "ultra", "donat", "👑 VIP Paketlar", "👤 Profil & Balans", "VIP", "O'yin ID (UID)", "VIP obuna va maxsus o'yin imtiyozlari"],
-    ["game", "skin_shop", "Skin & Item Katalog", "pro", "donat", "🎭 Skinlar", "👤 Profil & Balans", "Skin", "O'yin ID yoki Trade Link", "Eng noyob skinlar va o'yin buyumlari"],
-    ["game", "guild_guard", "Klan Guruh Nazorati", "free", "guard", "🛡 Guruhga Qo'shish", "ℹ️ Qoidalar", "Nazorat", "Guruh", "Klan chatini reklama, ssilka va spamdan 24/7 himoyalash"],
-    ["game", "scrim_bot", "Scrim & Match Jadval", "pro", "form", "📋 Scrim Ro'yxat", "📋 Arizam Holati", "Scrim", "Jamoa nomi va kapitan @username", "Kunlik scrim o'yinlariga tezkor ro'yxat"],
-    ["game", "donat_check", "Chek Tasdiqlash Markazi", "pro", "donat", "🧾 To'lov Paketlar", "👤 Profil & Balans", "To'lov", "Buyurtma ID / Nickname", "To'lov cheklarini tezkor qabul qilish va balans"],
-    ["game", "game_support", "O'yin Texnik Yordam", "free", "support", "🎧 Yordam & FAQ", "ℹ️ Ma'lumot", "Murojaat", "Savol", "O'yinchilar bilan tezkor aloqa va FAQ markazi"],
+    ["game", "ff_topup", "Free Fire Olmos Top-Up", "plus", "donat", "💎 Olmos Paketlar", "👤 Profil & Balans", "Olmos", "Free Fire Player ID (UID)", "Free Fire UID orqali 1 daqiqada tezkor olmos tushirish", "Paket so‘rash", "Olmos paketi va o‘yin hududingizni yozing."],
+    ["game", "pubg_uc", "PUBG Mobile UC Do'kon", "plus", "donat", "🔫 UC Paketlar", "👤 Profil & Balans", "UC", "PUBG Character ID", "PUBG ID orqali avtomatik va tezkor UC xizmati", "UC paketini tanlash", "UC miqdori va PUBG versiyasini yozing."],
+    ["game", "mlbb_dm", "Mobile Legends Diamonds", "pro", "donat", "⚔️ Diamonds", "👤 Profil & Balans", "Diamonds", "MLBB User ID va (Server ID)", "MLBB ID va Server bo'yicha tezkor donat", "Hududni tekshirish", "Diamonds paketi va server hududini yozing."],
+    ["game", "steam_keys", "Steam Kalitlar Sotuv", "pro", "autokey", "🔑 Steam Kalitlar", "👤 Profil & Balans", "Kalit", "Steam login", "To'lov tasdiqlanishi bilan avtomatik Steam kalit", "Kalit mosligi", "O‘yin nomi hamda Steam hududingizni yozing."],
+    ["game", "clan_rec", "Klan & Jamoa Qabul", "free", "form", "🛡 Klanga Ariza", "📋 Arizam Holati", "Ariza", "O'yin Nickname, UID va K/D", "Kuchli o'yinchilarni klanga saralab qabul qilish", "Sinov o‘yiniga ariza", "O‘yindagi rolingiz va sinovga qulay vaqtni yozing."],
+    ["game", "acc_market", "O'yin Akkaunt Savdo", "pro", "donat", "🎮 Akkauntlar", "👤 Profil & Balans", "Akkaunt", "Bog'lanish uchun @username", "Kafolatlangan o'yin akkauntlari savdosi", "E’lon bo‘yicha savol", "E’lon raqami va savolingizni yozing."],
+    ["game", "tournament", "Turnir & Musobaqa Ro'yxat", "pro", "form", "🏆 Turnirga Ariza", "📋 Arizam Holati", "Jamoa", "Jamoa nomi va 4 ta o'yinchi UID", "Kibersport turnirlariga jamoaviy ro'yxatdan o'tish", "Tarkib yuborish", "Jamoa nomi va ishtirokchilarning o‘yin taxalluslarini yozing."],
+    ["game", "booster_svc", "Rank & Level Boost", "ultra", "donat", "🚀 Boost Xizmat", "👤 Profil & Balans", "Boost", "Joriy rank va @username", "Professional o'yinchilar bilan rank ko'tarish", "Mashg‘ulot so‘rovi", "O‘yin, hozirgi daraja va mashq qilmoqchi bo‘lgan ko‘nikmani yozing."],
+    ["game", "gift_cards", "Promokod & Sovg'a Karta", "pro", "autokey", "🎁 Sovg'a Kartalar", "👤 Profil & Balans", "Karta", "Karta turi", "Avtomatik sovg'a kartalari va promokodlar", "Kartani tekshirish", "Sovg‘a kartasi platformasi, valyutasi va nominalini yozing."],
+    ["game", "game_vip", "VIP Klub & Imtiyoz", "ultra", "donat", "👑 VIP Paketlar", "👤 Profil & Balans", "VIP", "O'yin ID (UID)", "VIP obuna va maxsus o'yin imtiyozlari", "VIP muddatini so‘rash", "Paket nomi va qiziqtirgan muddatni yozing."],
+    ["game", "skin_shop", "Skin & Item Katalog", "pro", "donat", "🎭 Skinlar", "👤 Profil & Balans", "Skin", "O'yin ID yoki Trade Link", "Eng noyob skinlar va o'yin buyumlari", "Skin mavjudligi", "Skin nomi, o‘yin va variantni yozing."],
+    ["game", "guild_guard", "Klan Guruh Nazorati", "free", "guard", "🛡 Guruhga Qo'shish", "ℹ️ Qoidalar", "Nazorat", "Guruh", "Klan chatini reklama, ssilka va spamdan 24/7 himoyalash", "Moderatorga xabar", "Qaysi gildiya qoidasi buzilganini va holatni tushuntiring."],
+    ["game", "scrim_bot", "Scrim & Match Jadval", "pro", "form", "📋 Scrim Ro'yxat", "📋 Arizam Holati", "Scrim", "Jamoa nomi va kapitan @username", "Kunlik scrim o'yinlariga tezkor ro'yxat", "Raqib topish", "Jamoa, xarita va mashq vaqtingizni yozing."],
+    ["game", "donat_check", "Chek Tasdiqlash Markazi", "pro", "donat", "🧾 To'lov Paketlar", "👤 Profil & Balans", "To'lov", "Buyurtma ID / Nickname", "To'lov cheklarini tezkor qabul qilish va balans", "To‘lov holati", "Buyurtma raqami va taxminiy to‘lov vaqtini yozing."],
+    ["game", "game_support", "O'yin Texnik Yordam", "free", "support", "🎧 Yordam & FAQ", "ℹ️ Ma'lumot", "Murojaat", "Savol", "O'yinchilar bilan tezkor aloqa va FAQ markazi", "O‘yin muammosi", "Platforma, o‘yin versiyasi va muammo tavsifini yozing."],
 
-    ["edu", "quiz_pro", "Onlayn Test & Viktorina", "plus", "quiz", "🎯 Testni Boshlash", "🏆 Top Reyting", "Test", "Javob", "Avtomatik ball hisoblovchi test va jonli reyting"],
-    ["edu", "ielts_vocab", "IELTS & Ingliz Tili Lug'at", "pro", "quiz", "🎯 Lug'at Testi", "🏆 Top Reyting", "IELTS", "Javob", "IELTS so'z boyligini oshirish va reyting tizimi"],
-    ["edu", "math_trainer", "Matematika Mashq Boti", "pro", "quiz", "🎯 Misollar Testi", "🏆 Top Reyting", "Matematika", "Javob", "Mantiqiy va matematik testlar treneri"],
-    ["edu", "course_sales", "Onlayn Kurs Sotuv", "pro", "market", "🎓 Kurslar", "🛒 Savatcha", "Kurs", "Telegram @username yoki Email", "Video kurslar va yopiq treninglar sotuvi"],
-    ["edu", "exam_prep", "DTM / Milliy Sertifikat Test", "ultra", "quiz", "🎯 Imtihon Testi", "🏆 Top Reyting", "Sertifikat", "Javob", "Imtihon standartidagi murakkab testlar"],
-    ["edu", "homework_help", "Uy Vazifa & Yordam", "plus", "form", "📝 Vazifa Yuborish", "📋 Arizam Holati", "Vazifa", "Fan nomi va vazifa rasmi/matni", "O'quvchilar uy vazifalarini qabul qilish va tekshirish"],
-    ["edu", "flashcards", "Flashcard Yodlash Boti", "pro", "quiz", "🎯 Yodlash Testi", "🏆 Top Reyting", "Kartochka", "Javob", "Tezkor savol-javob kartochkalari"],
-    ["edu", "olympiad", "Olimpiada Ro'yxat & Natija", "ultra", "form", "🏅 Olimpiadaga Ariza", "📋 Arizam Holati", "Olimpiada", "Maktab/Litsey, sinf va fan nomi", "Fan olimpiadalariga rasmiy qabul tizimi"],
-    ["edu", "teacher_ai", "Dars Reja & Material", "pro", "media", "📚 Material Kodi", "ℹ️ Qo'llanma", "Material", "Material kodi", "Maxsus kod orqali o'quv qo'llanmalar va konspektlar"],
-    ["edu", "it_coding", "Dasturlash Savol-Javob", "pro", "quiz", "🎯 IT Test", "🏆 Top Reyting", "Dasturlash", "Javob", "Python, JS va IT bo'yicha bilim sinovi"],
-    ["edu", "cert_check", "Sertifikat Tekshiruv", "ultra", "media", "📜 Sertifikat Kodi", "ℹ️ Qo'llanma", "Sertifikat", "Sertifikat ID kodi", "Sertifikatni maxsus ID kod orqali yuklab olish"],
-    ["edu", "library_bot", "Elektron Kutubxona", "plus", "media", "📖 Kitob Kodi", "ℹ️ Qo'llanma", "Kutubxona", "Kitob kodi", "PDF va audio kitoblarni kod bilan ulashish"],
-    ["edu", "speaking_club", "Speaking & Muhokama", "pro", "form", "🗣 Klubga Yozilish", "📋 Arizam Holati", "Speaking", "Ingliz tili darajangiz (A2-C1)", "Ingliz tili Speaking klubiga a'zo bo'lish"],
-    ["edu", "mentor_apply", "Mentorlikka Ariza", "plus", "form", "👨‍🏫 Mentorlik Ariza", "📋 Arizam Holati", "Mentor", "Mutaxassislik va tajribangiz", "O'qituvchi va mentorlar qabuli"],
-    ["edu", "student_faq", "Talaba / O'quvchi FAQ", "free", "support", "❓ Savol & FAQ", "ℹ️ Ma'lumot", "Savol", "Savol", "O'quv markazi savol-javob markazi"],
+    ["edu", "quiz_pro", "Onlayn Test & Viktorina", "plus", "quiz", "🎯 Testni Boshlash", "🏆 Top Reyting", "Test", "Javob", "Avtomatik ball hisoblovchi test va jonli reyting", "Test mavzusi", "Qaysi fan va mavzuda test ishlamoqchisiz?"],
+    ["edu", "ielts_vocab", "IELTS & Ingliz Tili Lug'at", "pro", "quiz", "🎯 Lug'at Testi", "🏆 Top Reyting", "IELTS", "Javob", "IELTS so'z boyligini oshirish va reyting tizimi", "Lug‘at mavzusi", "IELTS mavzusi va mashq qilmoqchi bo‘lgan so‘zni yozing."],
+    ["edu", "math_trainer", "Matematika Mashq Boti", "pro", "quiz", "🎯 Misollar Testi", "🏆 Top Reyting", "Matematika", "Javob", "Mantiqiy va matematik testlar treneri", "Masala yuborish", "Masala sharti va qaysi qadamda qiynalganingizni yozing."],
+    ["edu", "course_sales", "Onlayn Kurs Sotuv", "pro", "market", "🎓 Kurslar", "🛒 Savatcha", "Kurs", "Telegram @username yoki Email", "Video kurslar va yopiq treninglar sotuvi", "Kursni tanlash", "Yo‘nalish, hozirgi bilim va maqsadingizni yozing."],
+    ["edu", "exam_prep", "DTM / Milliy Sertifikat Test", "ultra", "quiz", "🎯 Imtihon Testi", "🏆 Top Reyting", "Sertifikat", "Javob", "Imtihon standartidagi murakkab testlar", "Imtihon rejasi", "Imtihon nomi, sana va qiyin bo‘limlarni yozing."],
+    ["edu", "homework_help", "Uy Vazifa & Yordam", "plus", "form", "📝 Vazifa Yuborish", "📋 Arizam Holati", "Vazifa", "Fan nomi va vazifa rasmi/matni", "O'quvchilar uy vazifalarini qabul qilish va tekshirish", "Vazifani izohlash", "Fan, topshiriq sharti va o‘zingiz sinagan usulni yozing."],
+    ["edu", "flashcards", "Flashcard Yodlash Boti", "pro", "quiz", "🎯 Yodlash Testi", "🏆 Top Reyting", "Kartochka", "Javob", "Tezkor savol-javob kartochkalari", "Kartochka taklifi", "Kartochkaning old tomoni va javobini yozing."],
+    ["edu", "olympiad", "Olimpiada Ro'yxat & Natija", "ultra", "form", "🏅 Olimpiadaga Ariza", "📋 Arizam Holati", "Olimpiada", "Maktab/Litsey, sinf va fan nomi", "Fan olimpiadalariga rasmiy qabul tizimi", "Bosqichni aniqlash", "Olimpiada fani, sinf va qatnashmoqchi bo‘lgan bosqichni yozing."],
+    ["edu", "teacher_ai", "Dars Reja & Material", "pro", "media", "📚 Material Kodi", "ℹ️ Qo'llanma", "Material", "Material kodi", "Maxsus kod orqali o'quv qo'llanmalar va konspektlar", "Dars materiali", "Dars mavzusi va kerakli material turini yozing."],
+    ["edu", "it_coding", "Dasturlash Savol-Javob", "pro", "quiz", "🎯 IT Test", "🏆 Top Reyting", "Dasturlash", "Javob", "Python, JS va IT bo'yicha bilim sinovi", "Kod savoli", "Dasturlash tili, kutilgan natija va xato matnini yozing."],
+    ["edu", "cert_check", "Sertifikat Tekshiruv", "ultra", "media", "📜 Sertifikat Kodi", "ℹ️ Qo'llanma", "Sertifikat", "Sertifikat ID kodi", "Sertifikatni maxsus ID kod orqali yuklab olish", "Sertifikat so‘rovi", "Sertifikat seriyasi yoki tekshirish kodini yozing."],
+    ["edu", "library_bot", "Elektron Kutubxona", "plus", "media", "📖 Kitob Kodi", "ℹ️ Qo'llanma", "Kutubxona", "Kitob kodi", "PDF va audio kitoblarni kod bilan ulashish", "Kitob band qilish", "Asar nomi va muallifini yozing."],
+    ["edu", "speaking_club", "Speaking & Muhokama", "pro", "form", "🗣 Klubga Yozilish", "📋 Arizam Holati", "Speaking", "Ingliz tili darajangiz (A2-C1)", "Ingliz tili Speaking klubiga a'zo bo'lish", "Suhbat mavzusi", "Til darajangiz, mavzu va qulay vaqtni yozing."],
+    ["edu", "mentor_apply", "Mentorlikka Ariza", "plus", "form", "👨‍🏫 Mentorlik Ariza", "📋 Arizam Holati", "Mentor", "Mutaxassislik va tajribangiz", "O'qituvchi va mentorlar qabuli", "Mentor topish", "Yo‘nalish, tajribangiz va yordam kerak bo‘lgan maqsadni yozing."],
+    ["edu", "student_faq", "Talaba / O'quvchi FAQ", "free", "support", "❓ Savol & FAQ", "ℹ️ Ma'lumot", "Savol", "Savol", "O'quv markazi savol-javob markazi", "Talaba savoli", "Kurs nomi va dars jarayoni bo‘yicha savolingizni yozing."],
 
-    ["biz", "barber_book", "Sartaroshxona Navbat", "plus", "booking", "✂️ Xizmatlar & Bron", "📅 Mening Bronlarim", "Xizmat", "Usta ismi va vaqt", "Navbatsiz onlayn vaqt band qilish tizimi"],
-    ["biz", "beauty_salon", "Go'zallik Saloni Bron", "plus", "booking", "💅 Salon Xizmatlari", "📅 Mening Bronlarim", "Xizmat", "Mutaxassis va vaqt", "Go'zallik saloni ustalariga onlayn yozilish"],
-    ["biz", "clinic_queue", "Klinika / Shifokor Navbat", "pro", "booking", "🏥 Shifokor Qabuli", "📅 Mening Bronlarim", "Qabul", "Shifokor bo'limi va vaqt", "Shifokor ko'rigiga navbatsiz onlayn qabul"],
-    ["biz", "dentist_book", "Stomatologiya Qabul", "pro", "booking", "🦷 Stomatolog Bron", "📅 Mening Bronlarim", "Qabul", "Shikoyat va qulay vaqt", "Stomatolog qabuliga qulay vaqt tanlash"],
-    ["biz", "auto_service", "Avtoservis & Moyka Bron", "plus", "booking", "🚗 Avtoservis Xizmat", "📅 Mening Bronlarim", "Xizmat", "Avto rusumi va vaqt", "Avtoservis va moykaga navbat olish"],
-    ["biz", "car_rental", "Avto Ijara Buyurtma", "ultra", "booking", "🚙 Ijara Avtolar", "📅 Mening Bronlarim", "Avto", "Ijara kunlari soni va sana", "Avtomobillarni kunlik ijaraga bron qilish"],
-    ["biz", "hotel_room", "Mehmonxona Bron Boti", "pro", "booking", "🏨 Xonalar", "📅 Mening Bronlarim", "Xona", "Kirish-chiqish sanasi va mehmonlar", "Mehmonxona xonalarini oldindan band qilish"],
-    ["biz", "coworking", "Coworking Joy Band Qilish", "ultra", "booking", "💼 Ish Joylari", "📅 Mening Bronlarim", "Joy", "Sana va soat", "Ofis va coworking o'rinlarini bron qilish"],
-    ["biz", "fitness_pass", "Fitness Zal Abonement", "pro", "booking", "💪 Abonementlar", "📅 Mening Bronlarim", "Abonement", "Mashg'ulot vaqti", "Sport zali mashg'ulotlariga yozilish"],
-    ["biz", "photo_studio", "Foto/Video Studiya Bron", "pro", "booking", "📸 Studiya Vaqtlari", "📅 Mening Bronlarim", "Studiya", "Lokatsiya va vaqt", "Fotosessiya va studiya vaqtini band qilish"],
-    ["biz", "repair_master", "Usta Chaqirish Boti", "plus", "booking", "🔧 Usta Xizmatlari", "📅 Mening Bronlarim", "Xizmat", "Manzil va muammo tavsifi", "Santexnik, elektrik va ustalarni uyga chaqirish"],
-    ["biz", "cleaning_svc", "Tozalash Xizmati", "pro", "booking", "🧹 Tozalash Paket", "📅 Mening Bronlarim", "Xizmat", "Xonalar soni va manzil", "Uy va ofislarni tozalash buyurtmasi"],
-    ["biz", "consult_book", "Konsultatsiya Yozilish", "pro", "booking", "📌 Konsultatsiya", "📅 Mening Bronlarim", "Sessiya", "Mavzu va qulay vaqt", "Mutaxassis bilan shaxsiy uchrashuv"],
-    ["biz", "event_ticket", "Tadbir & Chipta Bron", "ultra", "booking", "🎟 Tadbir & Joylar", "📅 Mening Bronlarim", "Chipta", "Chiptalar soni", "Konsert va treninglarga joy band qilish"],
-    ["biz", "work_hours", "Ish Vaqti & Manzil Boti", "free", "support", "🕒 Aloqa & FAQ", "📞 Manzil", "Ma'lumot", "Savol", "Kompaniya manzili, lokatsiya va aloqa markazi"],
+    ["biz", "barber_book", "Sartaroshxona Navbat", "plus", "booking", "✂️ Xizmatlar & Bron", "📅 Mening Bronlarim", "Xizmat", "Usta ismi va vaqt", "Navbatsiz onlayn vaqt band qilish tizimi", "Usta tanlash", "Usta nomi, soch turmagi va qulay vaqtni yozing."],
+    ["biz", "beauty_salon", "Go'zallik Saloni Bron", "plus", "booking", "💅 Salon Xizmatlari", "📅 Mening Bronlarim", "Xizmat", "Mutaxassis va vaqt", "Go'zallik saloni ustalariga onlayn yozilish", "Salon konsultatsiyasi", "Xizmat turi, istalgan natija va qulay kunni yozing."],
+    ["biz", "clinic_queue", "Klinika / Shifokor Navbat", "pro", "booking", "🏥 Shifokor Qabuli", "📅 Mening Bronlarim", "Qabul", "Shifokor bo'limi va vaqt", "Shifokor ko'rigiga navbatsiz onlayn qabul", "Qabul vaqti", "Bo‘lim va qabul uchun qulay kunni yozing."],
+    ["biz", "dentist_book", "Stomatologiya Qabul", "pro", "booking", "🦷 Stomatolog Bron", "📅 Mening Bronlarim", "Qabul", "Shikoyat va qulay vaqt", "Stomatolog qabuliga qulay vaqt tanlash", "Stomatolog qabuli", "Qabul turi va sizga qulay vaqtni yozing."],
+    ["biz", "auto_service", "Avtoservis & Moyka Bron", "plus", "booking", "🚗 Avtoservis Xizmat", "📅 Mening Bronlarim", "Xizmat", "Avto rusumi va vaqt", "Avtoservis va moykaga navbat olish", "Servis bahosi", "Avtomobil modeli va kerakli xizmatni yozing."],
+    ["biz", "car_rental", "Avto Ijara Buyurtma", "ultra", "booking", "🚙 Ijara Avtolar", "📅 Mening Bronlarim", "Avto", "Ijara kunlari soni va sana", "Avtomobillarni kunlik ijaraga bron qilish", "Ijara shartlari", "Avto toifasi, olish va qaytarish sanalarini yozing."],
+    ["biz", "hotel_room", "Mehmonxona Bron Boti", "pro", "booking", "🏨 Xonalar", "📅 Mening Bronlarim", "Xona", "Kirish-chiqish sanasi va mehmonlar", "Mehmonxona xonalarini oldindan band qilish", "Xona so‘rovi", "Kirish va chiqish sanasi hamda mehmonlar sonini yozing."],
+    ["biz", "coworking", "Coworking Joy Band Qilish", "ultra", "booking", "💼 Ish Joylari", "📅 Mening Bronlarim", "Joy", "Sana va soat", "Ofis va coworking o'rinlarini bron qilish", "Joy band qilish", "Ish joyi turi, odamlar soni va vaqtni yozing."],
+    ["biz", "fitness_pass", "Fitness Zal Abonement", "pro", "booking", "💪 Abonementlar", "📅 Mening Bronlarim", "Abonement", "Mashg'ulot vaqti", "Sport zali mashg'ulotlariga yozilish", "Mashg‘ulot tanlash", "Yo‘nalish, haftalik mashg‘ulot soni va vaqtni yozing."],
+    ["biz", "photo_studio", "Foto/Video Studiya Bron", "pro", "booking", "📸 Studiya Vaqtlari", "📅 Mening Bronlarim", "Studiya", "Lokatsiya va vaqt", "Fotosessiya va studiya vaqtini band qilish", "Studiya uskunalari", "Suratga olish turi va kerakli uskuna ro‘yxatini yozing."],
+    ["biz", "repair_master", "Usta Chaqirish Boti", "plus", "booking", "🔧 Usta Xizmatlari", "📅 Mening Bronlarim", "Xizmat", "Manzil va muammo tavsifi", "Santexnik, elektrik va ustalarni uyga chaqirish", "Ta’mir so‘rovi", "Qurilma modeli va nosozlik belgilarini yozing."],
+    ["biz", "cleaning_svc", "Tozalash Xizmati", "pro", "booking", "🧹 Tozalash Paket", "📅 Mening Bronlarim", "Xizmat", "Xonalar soni va manzil", "Uy va ofislarni tozalash buyurtmasi", "Tozalash hisob-kitobi", "Xonalar soni, maydon va tozalash turini yozing."],
+    ["biz", "consult_book", "Konsultatsiya Yozilish", "pro", "booking", "📌 Konsultatsiya", "📅 Mening Bronlarim", "Sessiya", "Mavzu va qulay vaqt", "Mutaxassis bilan shaxsiy uchrashuv", "Sessiya mavzusi", "Maslahat mavzusi va uchrashuvdan kutayotgan natijani yozing."],
+    ["biz", "event_ticket", "Tadbir & Chipta Bron", "ultra", "booking", "🎟 Tadbir & Joylar", "📅 Mening Bronlarim", "Chipta", "Chiptalar soni", "Konsert va treninglarga joy band qilish", "Joylar bo‘yicha savol", "Tadbir nomi, sektor va chiptalar sonini yozing."],
+    ["biz", "work_hours", "Ish Vaqti & Manzil Boti", "free", "support", "🕒 Aloqa & FAQ", "📞 Manzil", "Ma'lumot", "Savol", "Kompaniya manzili, lokatsiya va aloqa markazi", "Filial jadvali", "Filial nomi va tashrif kunini yozing."],
 
-    ["promo", "ref_earn", "Referal & Balans Boti", "plus", "referal", "🔗 Taklif Havolasi", "💰 Balans & Reyting", "Referal", "Karta", "Har bir taklif uchun avtomatik pul yig'ish va yechish"],
-    ["promo", "giveaway_bot", "Giveaway & Sovg'a O'yini", "pro", "poll", "🎁 Ishtirok Etish", "📊 Jonli Natijalar", "Sovg'a", "Ovoz", "Shaffof va jonli giveaway ovoz tizimi"],
-    ["promo", "vote_contest", "Ovoz Berish Konkursi", "pro", "poll", "📊 Ovoz Berish", "📊 Jonli Natijalar", "Ishtirokchi", "Ovoz", "1 kishi — 1 ovoz himoyalangan konkurs"],
-    ["promo", "channel_sub", "Majburiy Obuna Tekshiruv", "free", "support", "📢 Bog'lanish & FAQ", "ℹ️ Ma'lumot", "Obuna", "Savol", "Kanal auditoriyasini o'stirish tizimi"],
-    ["promo", "cashback_bot", "Cashback & Ball Yig'ish", "pro", "referal", "🔗 Cashback Havola", "💰 Balans & Reyting", "Cashback", "Karta", "Mijozlarga cashback bonus berish tizimi"],
-    ["promo", "invite_top", "Top Taklif qiluvchilar", "ultra", "referal", "🔗 Reyting Havolasi", "💰 Balans & Reyting", "Reyting", "Karta", "Eng faol referal hamkorlar musobaqasi"],
-    ["promo", "promo_code", "Promokod Faollashtirish", "pro", "autokey", "🎟 Promokodlar", "👤 Profil & Balans", "Promokod", "Kod", "Maxsus chegirma promokodlari tarqatish"],
-    ["promo", "lottery_draw", "Lotereya & Raqam Olish", "ultra", "poll", "🎰 Raqam Tanlash", "📊 Jonli Natijalar", "Bilet", "Raqam", "Omadli raqamlar va jonli natijalar"],
-    ["promo", "fan_club", "Fan-Klub & Aksiya", "plus", "poll", "❤️ Ovoz / Aksiya", "📊 Jonli Natijalar", "Aksiya", "Ovoz", "Obunachilar bilan interaktiv so'rovnoma"],
-    ["promo", "blogger_hub", "Bloger Auditoriya Boti", "pro", "referal", "🔗 Ulashish Linki", "💰 Balans & Reyting", "Link", "Karta", "Blogerlar uchun monetizatsiya va trafik"],
-    ["promo", "partner_prog", "Hamkorlik Dasturi", "ultra", "referal", "🔗 Hamkor Linki", "💰 Balans & Reyting", "Hamkor", "Karta", "Ko'p darajali hamkorlik dasturi"],
-    ["promo", "daily_bonus", "Kunlik Bonus Boti", "plus", "referal", "🔗 Bonus Havolasi", "💰 Balans & Reyting", "Bonus", "Karta", "Do'stlar orqali balans to'plash"],
-    ["promo", "task_earn", "Vazifa & Topshiriq Boti", "ultra", "form", "📋 Vazifa Yuborish", "📋 Arizam Holati", "Topshiriq", "Bajarilgan vazifa skrinshoti/linki", "Bajarilgan vazifalar hisobotini tekshirish"],
-    ["promo", "event_join", "Konkurs Ishtirokchisi", "plus", "form", "🏆 Qatnashish", "📋 Arizam Holati", "Ishtirok", "Ijodiy ish / Rasm / Ma'lumot", "Tanlov ishtirokchilarini ro'yxatga olish"],
-    ["promo", "news_alert", "Yangilik & Xabarnoma", "free", "support", "📰 Xabar Yuborish", "ℹ️ Ma'lumot", "Xabar", "Xabar", "Obunachilarga tezkor xabar yetkazish"],
+    ["promo", "ref_earn", "Referal & Balans Boti", "plus", "referal", "🔗 Taklif Havolasi", "💰 Balans & Reyting", "Referal", "Karta", "Har bir taklif uchun avtomatik pul yig'ish va yechish", "Referal tekshiruvi", "Hisoblanmagan taklif qachon yuborilganini yozing."],
+    ["promo", "giveaway_bot", "Giveaway & Sovg'a O'yini", "pro", "poll", "🎁 Ishtirok Etish", "📊 Jonli Natijalar", "Sovg'a", "Ovoz", "Shaffof va jonli giveaway ovoz tizimi", "Tanlov shartlari", "Tanlov nomi va qaysi shart haqida savolingiz bor?"],
+    ["promo", "vote_contest", "Ovoz Berish Konkursi", "pro", "poll", "📊 Ovoz Berish", "📊 Jonli Natijalar", "Ishtirokchi", "Ovoz", "1 kishi — 1 ovoz himoyalangan konkurs", "Nomzod taklifi", "Nomzod taxallusi va tanlov toifasini yozing."],
+    ["promo", "channel_sub", "Majburiy Obuna Tekshiruv", "free", "support", "📢 Bog'lanish & FAQ", "ℹ️ Ma'lumot", "Obuna", "Savol", "Kanal auditoriyasini o'stirish tizimi", "Kanalga ulanish", "Kanal nomi va obunadagi muammoni yozing."],
+    ["promo", "cashback_bot", "Cashback & Ball Yig'ish", "pro", "referal", "🔗 Cashback Havola", "💰 Balans & Reyting", "Cashback", "Karta", "Mijozlarga cashback bonus berish tizimi", "Keshbek tekshiruvi", "Buyurtma raqami va xarid sanasini yozing."],
+    ["promo", "invite_top", "Top Taklif qiluvchilar", "ultra", "referal", "🔗 Reyting Havolasi", "💰 Balans & Reyting", "Reyting", "Karta", "Eng faol referal hamkorlar musobaqasi", "Reyting savoli", "Reyting davri va kutilgan takliflar sonini yozing."],
+    ["promo", "promo_code", "Promokod Faollashtirish", "pro", "autokey", "🎟 Promokodlar", "👤 Profil & Balans", "Promokod", "Kod", "Maxsus chegirma promokodlari tarqatish", "Chegirma so‘rovi", "Aksiya nomi va qaysi mahsulotga chegirma kerakligini yozing."],
+    ["promo", "lottery_draw", "Lotereya & Raqam Olish", "ultra", "poll", "🎰 Raqam Tanlash", "📊 Jonli Natijalar", "Bilet", "Raqam", "Omadli raqamlar va jonli natijalar", "Tiraj savoli", "Tiraj nomi va natija bo‘yicha savolingizni yozing."],
+    ["promo", "fan_club", "Fan-Klub & Aksiya", "plus", "poll", "❤️ Ovoz / Aksiya", "📊 Jonli Natijalar", "Aksiya", "Ovoz", "Obunachilar bilan interaktiv so'rovnoma", "Klub g‘oyasi", "Keyingi muxlislar tadbiri uchun g‘oyangizni yozing."],
+    ["promo", "blogger_hub", "Bloger Auditoriya Boti", "pro", "referal", "🔗 Ulashish Linki", "💰 Balans & Reyting", "Link", "Karta", "Blogerlar uchun monetizatsiya va trafik", "Kontent taklifi", "Blog mavzusi va kutayotgan formatni yozing."],
+    ["promo", "partner_prog", "Hamkorlik Dasturi", "ultra", "referal", "🔗 Hamkor Linki", "💰 Balans & Reyting", "Hamkor", "Karta", "Ko'p darajali hamkorlik dasturi", "Hamkor rejasi", "Auditoriyangiz va rejalashtirilgan hamkorlik turini yozing."],
+    ["promo", "daily_bonus", "Kunlik Bonus Boti", "plus", "referal", "🔗 Bonus Havolasi", "💰 Balans & Reyting", "Bonus", "Karta", "Do'stlar orqali balans to'plash", "Bonusni tekshirish", "Bonus sanasi va ko‘rsatilgan holatni yozing."],
+    ["promo", "task_earn", "Vazifa & Topshiriq Boti", "ultra", "form", "📋 Vazifa Yuborish", "📋 Arizam Holati", "Topshiriq", "Bajarilgan vazifa skrinshoti/linki", "Bajarilgan vazifalar hisobotini tekshirish", "Topshiriq izohi", "Topshiriq raqami va bajarilgan ishni yozing."],
+    ["promo", "event_join", "Konkurs Ishtirokchisi", "plus", "form", "🏆 Qatnashish", "📋 Arizam Holati", "Ishtirok", "Ijodiy ish / Rasm / Ma'lumot", "Tanlov ishtirokchilarini ro'yxatga olish", "Tadbir savoli", "Tadbir nomi va qatnashish bo‘yicha savolingizni yozing."],
+    ["promo", "news_alert", "Yangilik & Xabarnoma", "free", "support", "📰 Xabar Yuborish", "ℹ️ Ma'lumot", "Xabar", "Xabar", "Obunachilarga tezkor xabar yetkazish", "Yangilik mavzusi", "Kuzatmoqchi bo‘lgan mavzu va hududni yozing."],
 
-    ["mod", "group_guard", "Pro Guruh Qorovuli", "free", "guard", "🛡 Guruhga Qo'shish", "ℹ️ Qoidalar", "Guruh", "Guruh", "24/7 reklama, ssilka, so'kinishni o'chiradi va /warn /mute /ban"],
-    ["mod", "anti_spam", "Anti-Spam & Anti-Link", "free", "guard", "🚫 Guruhga Qo'shish", "ℹ️ Qoidalar", "Spam", "Guruh", "Guruhni begona havolalar va forwardlardan himoya qiladi"],
-    ["mod", "support_desk", "Mijozlar Aloqa Markazi", "free", "support", "💬 Adminga Yozish", "ℹ️ Ma'lumot", "Aloqa", "Murojaat", "Mijozlar xabarini adminga yetkazish va javob berish"],
-    ["mod", "job_form", "Ishga Qabul Anketasi", "plus", "form", "📝 Ishga Ariza", "📋 Arizam Holati", "Vakansiya", "Lavozim, yosh va tajribangiz", "Nomzodlardan tartibli ish anketasi yig'ish"],
-    ["mod", "resume_bot", "Rezyume & Vakansiya", "pro", "form", "📄 Rezyume Yuborish", "📋 Arizam Holati", "Rezyume", "Rezyume fayli (PDF) yoki ma'lumot", "HR bo'limi uchun rezyume va hujjat qabuli"],
-    ["mod", "media_code", "Kino / Fayl Kod Boti", "plus", "media", "🎬 Kod Yuborish", "ℹ️ Qo'llanma", "Kino/Fayl", "Kino yoki fayl kodi", "Maxsus kod orqali kino, musiqa va fayl berish"],
-    ["mod", "course_vault", "Darslik & Fayl Bazasi", "pro", "media", "📂 Darslik Kodi", "ℹ️ Qo'llanma", "Darslik", "Darslik kodi", "Yopiq darsliklarni kod bilan tarqatish"],
-    ["mod", "autopost_ch", "Kanalga Avto-Post", "plus", "support", "📢 Admin & FAQ", "ℹ️ Ma'lumot", "Post", "Xabar", "Kanalga tugmali chiroyli post joylash"],
-    ["mod", "auto_key", "Avto-Kalit / Login Sotuv", "pro", "autokey", "🔑 Kalitlar", "👤 Profil & Balans", "Kalit", "Login", "To'lov tasdiqlanganda avtomatik login/kalit"],
-    ["mod", "lead_crm", "Lid & Mijozlar CRM", "ultra", "form", "📌 Lid Qoldirish", "📋 Arizam Holati", "Lid", "Kompaniya va ehtiyojingiz", "Sotuv bo'limi uchun mijoz bazasi yig'ish"],
-    ["mod", "order_tracker", "Buyurtma Holati Tekshiruv", "pro", "form", "📦 Buyurtma Tekshiruv", "📋 Arizam Holati", "Buyurtma", "Buyurtma raqami (Track ID)", "Mijozlar buyurtmasi bo'yicha so'rov"],
-    ["mod", "feedback_box", "Taklif & Shikoyat Qutisi", "free", "support", "✉️ Taklif Yuborish", "ℹ️ Ma'lumot", "Fikr", "Taklif", "Mijozlar fikr-mulohazalarini yig'ish"],
-    ["mod", "vip_channel", "Pullik Kanal Kirish", "ultra", "autokey", "👑 VIP Kirish Kaliti", "👤 Profil & Balans", "VIP", "VIP", "Yopiq VIP kanalga avtomatik kirish havolasi"],
-    ["mod", "faq_auto", "Avto-Javob & FAQ Bazasi", "plus", "support", "❓ FAQ / Savollar", "ℹ️ Ma'lumot", "FAQ", "Savol", "Mijozlar savollariga tezkor interaktiv javob"],
-    ["mod", "welcome_bot", "Kutib Olish & Yo'riqnoma", "free", "support", "👋 Yo'riqnoma & Savol", "ℹ️ Ma'lumot", "Yo'riqnoma", "Savol", "Yangi a'zolarni chiroyli kutib olish"],
-    ["mod", "survey_bot", "So'rovnoma & Fikr Olish", "plus", "poll", "📊 So'rovnoma", "📊 Jonli Natijalar", "Variant", "Fikr", "Auditoriya fikrini jonli o'rganish"],
-    ["mod", "partner_lead", "Hamkorlik Ariza Boti", "pro", "form", "🤝 Hamkorlik Ariza", "📋 Arizam Holati", "Hamkorlik", "Loyiha va hamkorlik taklifingiz", "Biznes hamkorlar arizasini olish"],
-    ["mod", "invoice_req", "Hisob-Faktura So'rov", "ultra", "form", "🧾 Faktura So'rov", "📋 Arizam Holati", "Faktura", "STIR (INN) va shartnoma raqami", "Korporativ mijozlar hujjat so'rovi"],
-    ["mod", "doc_collect", "Hujjat & Rasm Yig'ish", "pro", "form", "📎 Hujjat Topshirish", "📋 Arizam Holati", "Hujjat", "Pasport/Guvohnoma rasmi yoki PDF", "Mijozlardan hujjat qabul qilish"],
-    ["mod", "broadcast_hub", "Rassilka & E'lon Markazi", "pro", "support", "📣 E'lon & Aloqa", "ℹ️ Ma'lumot", "E'lon", "Murojaat", "Minglab obunachilarga xabar yuborish"],
-    ["mod", "custom_pro", "Maxsus Biznes Boti", "ultra", "market", "⚡ Maxsus Katalog", "🛒 Savatcha", "Xizmat", "Manzil va qo'shimcha izoh", "Ultra ProMax darajadagi biznes bot"]
+    ["mod", "group_guard", "Pro Guruh Qorovuli", "free", "guard", "🛡 Guruhga Qo'shish", "ℹ️ Qoidalar", "Guruh", "Guruh", "24/7 reklama, ssilka, so'kinishni o'chiradi va /warn /mute /ban", "Guruh qoidasi", "Qaysi qoida va qanday o‘zgarish taklif qilasiz?"],
+    ["mod", "anti_spam", "Anti-Spam & Anti-Link", "free", "guard", "🚫 Guruhga Qo'shish", "ℹ️ Qoidalar", "Spam", "Guruh", "Guruhni begona havolalar va forwardlardan himoya qiladi", "Spam haqida xabar", "Guruh va keraksiz xabar turini yozing."],
+    ["mod", "support_desk", "Mijozlar Aloqa Markazi", "free", "support", "💬 Adminga Yozish", "ℹ️ Ma'lumot", "Aloqa", "Murojaat", "Mijozlar xabarini adminga yetkazish va javob berish", "Yordam so‘rovi", "Muammoni va qanday natija kutayotganingizni yozing."],
+    ["mod", "job_form", "Ishga Qabul Anketasi", "plus", "form", "📝 Ishga Ariza", "📋 Arizam Holati", "Vakansiya", "Lavozim, yosh va tajribangiz", "Nomzodlardan tartibli ish anketasi yig'ish", "Ish shartlari", "Vakansiya nomi va ish jadvali bo‘yicha savolingizni yozing."],
+    ["mod", "resume_bot", "Rezyume & Vakansiya", "pro", "form", "📄 Rezyume Yuborish", "📋 Arizam Holati", "Rezyume", "Rezyume fayli (PDF) yoki ma'lumot", "HR bo'limi uchun rezyume va hujjat qabuli", "Rezyume izohi", "Maqsadli lavozim va asosiy ko‘nikmalaringizni yozing."],
+    ["mod", "media_code", "Kino / Fayl Kod Boti", "plus", "media", "🎬 Kod Yuborish", "ℹ️ Qo'llanma", "Kino/Fayl", "Kino yoki fayl kodi", "Maxsus kod orqali kino, musiqa va fayl berish", "Media izlash", "Asar nomi yoki media kodini yozing."],
+    ["mod", "course_vault", "Darslik & Fayl Bazasi", "pro", "media", "📂 Darslik Kodi", "ℹ️ Qo'llanma", "Darslik", "Darslik kodi", "Yopiq darsliklarni kod bilan tarqatish", "Darsni topish", "Kurs nomi, modul va dars mavzusini yozing."],
+    ["mod", "autopost_ch", "Kanalga Avto-Post", "plus", "support", "📢 Admin & FAQ", "ℹ️ Ma'lumot", "Post", "Xabar", "Kanalga tugmali chiroyli post joylash", "Post taklifi", "Kanal uchun sarlavha va post matnini yozing."],
+    ["mod", "auto_key", "Avto-Kalit / Login Sotuv", "pro", "autokey", "🔑 Kalitlar", "👤 Profil & Balans", "Kalit", "Login", "To'lov tasdiqlanganda avtomatik login/kalit", "Kalit bo‘yicha yordam", "Mahsulot nomi va buyurtma raqamini yozing."],
+    ["mod", "lead_crm", "Lid & Mijozlar CRM", "ultra", "form", "📌 Lid Qoldirish", "📋 Arizam Holati", "Lid", "Kompaniya va ehtiyojingiz", "Sotuv bo'limi uchun mijoz bazasi yig'ish", "Loyihani baholash", "Vazifa, kerakli xizmat va muddatni yozing."],
+    ["mod", "order_tracker", "Buyurtma Holati Tekshiruv", "pro", "form", "📦 Buyurtma Tekshiruv", "📋 Arizam Holati", "Buyurtma", "Buyurtma raqami (Track ID)", "Mijozlar buyurtmasi bo'yicha so'rov", "Yetkazish holati", "Buyurtma raqami hamda qaysi bosqichni tekshirish kerakligini yozing."],
+    ["mod", "feedback_box", "Taklif & Shikoyat Qutisi", "free", "support", "✉️ Taklif Yuborish", "ℹ️ Ma'lumot", "Fikr", "Taklif", "Mijozlar fikr-mulohazalarini yig'ish", "Taklif yuborish", "Nimani yaxshilash mumkinligini misol bilan yozing."],
+    ["mod", "vip_channel", "Pullik Kanal Kirish", "ultra", "autokey", "👑 VIP Kirish Kaliti", "👤 Profil & Balans", "VIP", "VIP", "Yopiq VIP kanalga avtomatik kirish havolasi", "VIP kirish so‘rovi", "Paket va kirish bilan bog‘liq savolingizni yozing."],
+    ["mod", "faq_auto", "Avto-Javob & FAQ Bazasi", "plus", "support", "❓ FAQ / Savollar", "ℹ️ Ma'lumot", "FAQ", "Savol", "Mijozlar savollariga tezkor interaktiv javob", "Yangi savol taklifi", "Qo‘llanmada javobi bo‘lishi kerak bo‘lgan savolni yozing."],
+    ["mod", "welcome_bot", "Kutib Olish & Yo'riqnoma", "free", "support", "👋 Yo'riqnoma & Savol", "ℹ️ Ma'lumot", "Yo'riqnoma", "Savol", "Yangi a'zolarni chiroyli kutib olish", "Yo‘nalish so‘rash", "Qaysi bo‘limga murojaat qilmoqchi ekaningizni yozing."],
+    ["mod", "survey_bot", "So'rovnoma & Fikr Olish", "plus", "poll", "📊 So'rovnoma", "📊 Jonli Natijalar", "Variant", "Fikr", "Auditoriya fikrini jonli o'rganish", "So‘rovnoma izohi", "So‘rovnoma mavzusi va javobingizga izoh yozing."],
+    ["mod", "partner_lead", "Hamkorlik Ariza Boti", "pro", "form", "🤝 Hamkorlik Ariza", "📋 Arizam Holati", "Hamkorlik", "Loyiha va hamkorlik taklifingiz", "Biznes hamkorlar arizasini olish", "Hamkorlik g‘oyasi", "Loyiha, hamkorlik shakli va taklifingizni yozing."],
+    ["mod", "invoice_req", "Hisob-Faktura So'rov", "ultra", "form", "🧾 Faktura So'rov", "📋 Arizam Holati", "Faktura", "STIR (INN) va shartnoma raqami", "Korporativ mijozlar hujjat so'rovi", "Hisob tafsiloti", "Buyurtma raqami va hisobga kiritiladigan xizmatlarni yozing."],
+    ["mod", "doc_collect", "Hujjat & Rasm Yig'ish", "pro", "form", "📎 Hujjat Topshirish", "📋 Arizam Holati", "Hujjat", "Pasport/Guvohnoma rasmi yoki PDF", "Mijozlardan hujjat qabul qilish", "Hujjat bo‘yicha savol", "Hujjat turi va topshirish bosqichini yozing."],
+    ["mod", "broadcast_hub", "Rassilka & E'lon Markazi", "pro", "support", "📣 E'lon & Aloqa", "ℹ️ Ma'lumot", "E'lon", "Murojaat", "Minglab obunachilarga xabar yuborish", "E’lon loyihasi", "E’lon mavzusi, matni va mo‘ljallangan auditoriyani yozing."],
+    ["mod", "custom_pro", "Maxsus Biznes Boti", "ultra", "market", "⚡ Maxsus Katalog", "🛒 Savatcha", "Xizmat", "Manzil va qo'shimcha izoh", "Ultra ProMax darajadagi biznes bot", "Maxsus loyiha", "Kerakli bot funksiyalari, auditoriya va maqsadni yozing."]
   ];
 
-  return defs.map(([cat, id, name, tier, engine, btn1, btn2, noun, inputLabel, note], idx) => ({
+  return defs.map(([cat, id, name, tier, engine, btn1, btn2, noun, inputLabel, note, requestLabel, requestPrompt], idx) => ({
     no: idx + 1,
     cat,
     id,
@@ -427,6 +427,8 @@ function buildPrimeTemplates() {
     btn2,
     noun,
     inputLabel,
+    requestLabel,
+    requestPrompt,
     note
   }));
 }
@@ -677,6 +679,12 @@ async function clientWebhookSecret(token) {
 }
 
 async function tgApi(token, method, body = {}) {
+  if (typeof token === "object") {
+    for (const row of body.reply_markup?.inline_keyboard || []) {
+      for (const button of row) if (button.callback_data) button.callback_data = token.scope + button.callback_data;
+    }
+    token = token.value;
+  }
   const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -1005,14 +1013,7 @@ async function handleMasterBot(update, env, workerOrigin) {
           reply_markup: { inline_keyboard: [[{ text: t(lang, "see_tariffs"), callback_data: "open_tariffs" }]] }
         });
       } else {
-        const botCfg = {};
-        botCfg.awaiting_template = false;
-        botCfg.tpl_id = tplObj.id;
-        botCfg.tpl = tplObj.engine;
-        botCfg.btn1 = tplObj.btn1;
-        botCfg.btn2 = tplObj.btn2;
-        botCfg.welcome = `👋 <b>${tplObj.name}</b>\n<i>${tplObj.note}</i>`;
-        await runtimeCall(env, botRow, "template", { patch: botCfg });
+        await runtimeCall(env, botRow, "template", { patch: {tpl_id:tplObj.id} });
         await tgApi(masterToken(env), "sendMessage", {
           chat_id: chatId,
           reply_markup: { inline_keyboard: [[{ text: ({uz:"🤖 Botni ochish",ru:"🤖 Открыть бота",en:"🤖 Open bot"})[lang] || "🤖 Botni ochish", url: "https://t.me/" + botRow.username }]] },
@@ -1461,30 +1462,7 @@ async function handleMasterBot(update, env, workerOrigin) {
     }
 
     const botInfo = me.result;
-    const botCfg = {
-      id: botInfo.id,
-      username: botInfo.username,
-      owner_id: userId,
-      awaiting_template: true,
-      tpl_id: "support_desk",
-      tpl: "support",
-      btn1: "💬 Adminga Yozish",
-      btn2: "ℹ️ Ma'lumot",
-      welcome: `👋 <b>${esc(botInfo.first_name)}</b>`,
-      card: "",
-      contact: "Admin bilan bog'lanish markazi",
-      sub_channel: "",
-      ref_bonus: 500,
-      min_withdraw: 5000,
-      guard: { anti_link: 1, anti_swear: 1, anti_service: 1, anti_forward: 0, welcome_msg: "" },
-      products: [],
-      media: {},
-      quizzes: [],
-      keys: [],
-      poll_items: [],
-      faqs: [],
-      promos: []
-    };
+    const botCfg = initialConfig(botInfo, userId);
 
     const inserted = await env.DB.prepare(
       `INSERT INTO bots (bot_id, username, token, owner_id, cfg, created_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(bot_id) DO NOTHING`
@@ -1746,13 +1724,53 @@ async function deleteClientBot(env, botId, userId, forceAdmin) {
 // 2. MIJOZ BOTLARI (PRIME ULTIMATE — 11 TA MUKAMMAL DVIGATEL)
 // =========================================================================
 
-function runtimeFor(env, row) {
-  const name = row.bot_id + "/" + row.created_at;
+function adminToolFits(engine, action) {
+  const tools = {
+    ba_add_prod:["market","booking","donat"], ba_edit_prod:["market","booking","donat"], ba_del_prod:["market","booking","donat"],
+    ba_add_media:["media"], ba_add_quiz:["quiz"], ba_clear_quiz:["quiz"], ba_add_key:["autokey"],
+    ba_add_poll:["poll"], ba_clear_poll:["poll"], ba_guard_cfg:["guard"]
+  };
+  return !tools[action] || tools[action].includes(engine);
+}
+
+function templateSettings(tpl) {
+  return {awaiting_template:false,tpl_id:tpl.id,tpl:tpl.engine,btn1:tpl.btn1,btn2:tpl.btn2,welcome:esc(tpl.note) + "\n\nBoshlash uchun «" + esc(tpl.btn1) + "» tugmasini bosing."};
+}
+
+function initialConfig(botInfo, userId) {
+  return {
+      id: botInfo.id,
+      username: botInfo.username,
+      owner_id: userId,
+      awaiting_template: true,
+      tpl_id: "support_desk",
+      tpl: "support",
+      btn1: "💬 Adminga Yozish",
+      btn2: "ℹ️ Ma'lumot",
+      welcome: `👋 <b>${esc(botInfo.first_name)}</b>`,
+      card: "",
+      contact: "Admin bilan bog'lanish markazi",
+      sub_channel: "",
+      ref_bonus: 500,
+      min_withdraw: 5000,
+      guard: { anti_link: 1, anti_swear: 1, anti_service: 1, anti_forward: 0, welcome_msg: "" },
+      products: [],
+      media: {},
+      quizzes: [],
+      keys: [],
+      poll_items: [],
+      faqs: [],
+      promos: []
+    };
+}
+
+function runtimeFor(env, row, template = "") {
+  const name = row.bot_id + "/" + row.created_at + (template ? "/template/" + template : "");
   return env.BOT_RUNTIME.get(env.BOT_RUNTIME.idFromName(name));
 }
 
-async function runtimeCall(env, row, action, payload = {}) {
-  const response = await runtimeFor(env, row).fetch("https://bot.internal/" + action, {
+async function runtimeCall(env, row, action, payload = {}, template = "") {
+  const response = await runtimeFor(env, row, template).fetch("https://bot.internal/" + action, {
     method: "POST", body: JSON.stringify({ botId: row.bot_id, generation: row.created_at, ...payload })
   });
   if (!response.ok) throw new Error("Bot xizmatida xatolik");
@@ -1792,13 +1810,19 @@ export class BotRuntime {
     return task;
   }
 
-  async initialize(row) {
-    if (this.ready && row.local_ready) return;
+  createTables() {
     const sql = this.sql;
     sql.exec("CREATE TABLE IF NOT EXISTS bot_users (\n      bot_id INTEGER,\n      user_id INTEGER,\n      name TEXT DEFAULT '',\n      balance INTEGER DEFAULT 0,\n      best_score INTEGER DEFAULT 0,\n      ref_count INTEGER DEFAULT 0,\n      voted INTEGER DEFAULT 0,\n      state TEXT DEFAULT '',\n      draft TEXT DEFAULT '',\n      joined_at INTEGER DEFAULT 0,\n      PRIMARY KEY (bot_id, user_id)\n    )");
     sql.exec("CREATE TABLE IF NOT EXISTS bot_orders (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      bot_id INTEGER,\n      user_id INTEGER,\n      user_name TEXT,\n      kind TEXT,\n      title TEXT,\n      details TEXT,\n      amount INTEGER DEFAULT 0,\n      status TEXT DEFAULT 'pending',\n      created_at INTEGER\n    )");
     sql.exec("CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY, cfg TEXT NOT NULL)");
+    sql.exec("CREATE TABLE IF NOT EXISTS template_requests(id INTEGER PRIMARY KEY,user_id INTEGER NOT NULL,body TEXT NOT NULL,created_at INTEGER NOT NULL)");
     sql.exec("CREATE TABLE IF NOT EXISTS updates (id INTEGER PRIMARY KEY, at INTEGER NOT NULL)");
+  }
+
+  async initialize(row) {
+    if (this.ready && row.local_ready) return;
+    const sql = this.sql;
+    this.createTables();
     if (sql.exec("SELECT id FROM settings LIMIT 1").toArray().length === 0) {
       for (const [table, key] of [["bot_users","user_id"], ["bot_orders","id"]]) {
         let cursor = sql.exec("SELECT COALESCE(MAX(" + key + "),0) AS n FROM " + table).one().n;
@@ -1829,41 +1853,106 @@ export class BotRuntime {
     this.ready = true;
   }
 
+  async deliver(row, update, config, allowLegacy) {
+    const id = update.update_id;
+    if (!Number.isSafeInteger(id)) throw new Error("Invalid update");
+    if (!this.sql.exec("SELECT id FROM updates WHERE id=?", id).toArray().length) {
+      const save = () => this.sql.exec("UPDATE settings SET cfg=? WHERE id=1", JSON.stringify(config));
+      await handleClientBot(row, update, this.env, localDatabase(this.sql), config, save, allowLegacy);
+      this.sql.exec("INSERT INTO updates VALUES (?,?)", id, Date.now());
+      this.sql.exec("DELETE FROM updates WHERE at < ?", Date.now()-172800000);
+    }
+    return this.sql.exec("SELECT count(*) AS n FROM bot_orders").one().n;
+  }
+
   async process(action, data) {
+    if (action === "/erase") {
+      await this.ctx.storage.deleteAll();
+      return new Response("OK");
+    }
+    const identity = { bot_id:data.botId, created_at:data.generation };
     if (action === "/purge") {
+      if (this.sql.exec("SELECT name FROM sqlite_master WHERE name='profiles'").toArray().length) {
+        for (const {id} of this.sql.exec("SELECT id FROM profiles WHERE home=0").toArray()) {
+          await runtimeCall(this.env, identity, "erase", {}, id);
+        }
+      }
       this.ready = false;
       await this.ctx.storage.deleteAll();
       return new Response("OK");
     }
-    const row = await this.env.DB.prepare("SELECT * FROM bots WHERE bot_id = ? AND created_at = ?").bind(data.botId, data.generation).first();
-    if (!row) return new Response("OK");
-    await this.initialize(row);
-    const config = JSON.parse(this.sql.exec("SELECT cfg FROM settings WHERE id = 1").one().cfg);
-    const save = () => this.sql.exec("UPDATE settings SET cfg = ? WHERE id = 1", JSON.stringify(config));
-    if (action === "/template") {
-      Object.assign(config, data.patch);
-      save();
-      await this.env.DB.prepare("UPDATE bots SET cfg = ? WHERE bot_id = ? AND created_at = ?").bind(JSON.stringify({tpl_id:config.tpl_id,tpl:config.tpl}),row.bot_id,row.created_at).run();
-    } else if (action === "/update") {
-      const id = data.update.update_id;
-      if (!Number.isSafeInteger(id)) return new Response("Invalid update", {status:400});
-      if (!this.sql.exec("SELECT id FROM updates WHERE id = ?", id).toArray().length) {
-        await handleClientBot(row, data.update, this.env, localDatabase(this.sql), config, save);
-        this.sql.exec("INSERT INTO updates VALUES (?, ?)", id, Date.now());
-        this.sql.exec("DELETE FROM updates WHERE at < ?", Date.now() - 172800000);
+    const row = await this.env.DB.prepare("SELECT * FROM bots WHERE bot_id=? AND created_at=?").bind(data.botId,data.generation).first();
+    if (!row) return new Response("Not found", {status:404});
+    if (action === "/profile-update") {
+      this.createTables();
+      const tpl = TEMPLATES.find(item => item.id === data.template);
+      if (!tpl) throw new Error("Unknown template");
+      let stored = this.sql.exec("SELECT cfg FROM settings WHERE id=1").toArray()[0];
+      if (!stored) {
+        const config = Object.assign(initialConfig({id:row.bot_id, username:row.username},row.owner_id), templateSettings(tpl));
+        stored = {cfg:JSON.stringify(config)};
+        this.sql.exec("INSERT INTO settings VALUES (1,?)", stored.cfg);
       }
-      const count = this.sql.exec("SELECT count(*) AS n FROM bot_orders").one().n;
-      if (row.order_count !== count) await this.env.DB.prepare("UPDATE bots SET order_count = ? WHERE bot_id = ? AND created_at = ?").bind(count,row.bot_id,row.created_at).run();
+      const count = await this.deliver(row,data.update,JSON.parse(stored.cfg),false);
+      return Response.json({count});
+    }
+    await this.initialize(row);
+    const config = JSON.parse(this.sql.exec("SELECT cfg FROM settings WHERE id=1").one().cfg);
+    this.sql.exec("CREATE TABLE IF NOT EXISTS profiles(id TEXT PRIMARY KEY,home INTEGER,active INTEGER,orders INTEGER)");
+    if (!this.sql.exec("SELECT id FROM profiles LIMIT 1").toArray().length) {
+      this.sql.exec("INSERT INTO profiles VALUES (?,1,1,?)",getTplObj(config).id,this.sql.exec("SELECT count(*) AS n FROM bot_orders").one().n);
+    }
+    const active = this.sql.exec("SELECT * FROM profiles WHERE active=1").one();
+    if (action === "/template") {
+      const tpl = TEMPLATES.find(item => item.id === data.patch.tpl_id);
+      if (!tpl) return new Response("Unknown template",{status:400});
+      this.ctx.storage.transactionSync(() => {
+        this.sql.exec("INSERT OR IGNORE INTO profiles VALUES (?,0,0,0)",tpl.id);
+        this.sql.exec("UPDATE profiles SET active=(id=?)",tpl.id);
+        if (config.awaiting_template && getTplObj(config).id === tpl.id) {
+          Object.assign(config,templateSettings(tpl));
+          this.sql.exec("UPDATE settings SET cfg=? WHERE id=1",JSON.stringify(config));
+        }
+      });
+      await this.env.DB.prepare("UPDATE bots SET cfg=? WHERE bot_id=? AND created_at=?").bind(JSON.stringify({tpl_id:tpl.id,tpl:tpl.engine}),row.bot_id,row.created_at).run();
+    } else if (action === "/update") {
+      // Keep a bot-wide receipt too, so retries cannot land in a different profile after a switch.
+      this.sql.exec("CREATE TABLE IF NOT EXISTS delivered(id INTEGER PRIMARY KEY,at INTEGER)");
+      const id = data.update.update_id;
+      if (!Number.isSafeInteger(id)) return new Response("Invalid update",{status:400});
+      if (!this.sql.exec("SELECT id FROM delivered WHERE id=?",id).toArray().length) {
+        let count;
+        if (active.home) count = await this.deliver(row,data.update,config,true);
+        else {
+          const res = await runtimeCall(this.env,row,"profile-update",{template:active.id,update:data.update},active.id);
+          count = (await res.json()).count;
+        }
+        this.ctx.storage.transactionSync(() => {
+          this.sql.exec("UPDATE profiles SET orders=? WHERE id=?",count,active.id);
+          this.sql.exec("INSERT INTO delivered VALUES (?,?)",id,Date.now());
+          this.sql.exec("DELETE FROM delivered WHERE at < ?",Date.now()-172800000);
+        });
+      }
+      const total = this.sql.exec("SELECT sum(orders) AS n FROM profiles").one().n;
+      if (row.order_count !== total) await this.env.DB.prepare("UPDATE bots SET order_count=? WHERE bot_id=? AND created_at=?").bind(total,row.bot_id,row.created_at).run();
     }
     return new Response("OK");
   }
 }
 
-async function handleClientBot(botRow, update, platform, database, botCfg, saveCfg) {
+async function handleClientBot(botRow, update, platform, database, botCfg, saveCfg, allowLegacy) {
   const env = { DB: database };
-  const clientToken = botRow.token;
+
   const botId = Number(botRow.bot_id);
   const tplObj = getTplObj(botCfg);
+  const clientToken = { value:botRow.token, scope:"t" + tplObj.no + "|" };
+  const callback = update.callback_query;
+  if (callback) {
+    if (callback.data?.startsWith(clientToken.scope)) callback.data = callback.data.slice(clientToken.scope.length);
+    else if (!allowLegacy || /^t\d+\|/.test(callback.data || "")) {
+      return tgApi(clientToken,"answerCallbackQuery",{callback_query_id:callback.id,text:"Bu tugma boshqa shablonga tegishli. /start bosing."});
+    }
+  }
   const btn1Label = botCfg.btn1 || tplObj.btn1;
   const btn2Label = botCfg.btn2 || tplObj.btn2;
   const sys = await getSysCfg(platform);
@@ -1912,6 +2001,10 @@ async function handleClientBot(botRow, update, platform, database, botCfg, saveC
           await tgApi(clientToken, "sendMessage", { chat_id: chatId, text: "📢 Majburiy kanal (<code>@kanal</code> yoki <code>off</code>):", parse_mode: "HTML" });
         }
       } else if (data === "ba_ref_cfg") { await setBState(env, botId, uid, "wait_ref_cfg"); await tgApi(clientToken, "sendMessage", { chat_id: chatId, text: "👥 Referal bonusi va min yechish (masalan: <code>500 5000</code>):", parse_mode: "HTML" }); }
+      else if (data === "ba_requests") {
+        const rows = (await env.DB.prepare("SELECT id,body FROM template_requests ORDER BY id DESC LIMIT 8").all()).results;
+        await tgApi(clientToken,"sendMessage",{chat_id:chatId,text:tplObj.requestLabel + "\n\n" + (rows.map(r=>"#" + tplObj.no + "-" + r.id + " · " + r.body.slice(0,280)).join("\n\n") || "Hozircha murojaat yo‘q.")});
+      }
       else if (data === "ba_add_prod") {
         if ((botCfg.products || []).length >= itemCap) {
           await tgApi(clientToken, "sendMessage", { chat_id: chatId, text: `🔒 <b>${ownerPlan.meta.label}</b> tarifida maksimum <b>${itemCap} ta</b> ${tplObj.noun.toLowerCase()} qo'shish mumkin!`, parse_mode: "HTML" });
@@ -2024,6 +2117,7 @@ async function handleClientBot(botRow, update, platform, database, botCfg, saveC
     }
 
     const buRow = await getOrCreateBotUser(env, botId, uid, userCap, cb.from.first_name);
+    const bstate = buRow?.state || "";
     const draftObj = buRow?.draft ? JSON.parse(buRow.draft) : {};
 
     // FAQ VIEW
@@ -2300,6 +2394,7 @@ async function handleClientBot(botRow, update, platform, database, botCfg, saveC
         parse_mode: "HTML",
         reply_markup: {
           inline_keyboard: [
+            [{ text: "📥 " + tplObj.requestLabel, callback_data:"ba_requests" }],
             [{ text: `➕ ${tplObj.noun} qo'shish`, callback_data: "ba_add_prod" }, { text: "✏️ Tahrirlash", callback_data: "ba_edit_prod" }, { text: "🗑 O'chirish", callback_data: "ba_del_prod" }],
             [{ text: "🔑 Avto-Kalit", callback_data: "ba_add_key" }, { text: "🎬 Media Kod", callback_data: "ba_add_media" }],
             [{ text: "🎓 Test qo'shish", callback_data: "ba_add_quiz" }, { text: "🗑 Test tozalash", callback_data: "ba_clear_quiz" }],
@@ -2310,8 +2405,8 @@ async function handleClientBot(botRow, update, platform, database, botCfg, saveC
             [{ text: "💳 Karta", callback_data: "ba_card" }, { text: "📢 Majburiy kanal", callback_data: "ba_sub" }],
             [{ text: "👥 Referal narx", callback_data: "ba_ref_cfg" }, { text: "📞 Aloqa matni", callback_data: "ba_contact" }],
             [{ text: "✏️ /start matni", callback_data: "ba_welcome" }, { text: "📨 Rassilka", callback_data: "ba_cast" }],
-            [{ text: "🔄 Botni tozalash", callback_data: "ba_reset" }]
-          ]
+            [{ text: "🔄 Shablon katalogini tozalash", callback_data: "ba_reset" }]
+          ].map(row => row.filter(button => adminToolFits(tplObj.engine, button.callback_data))).filter(row => row.length)
         }
       });
       return;
@@ -2329,7 +2424,7 @@ async function handleClientBot(botRow, update, platform, database, botCfg, saveC
       return tgApi(clientToken, "sendMessage", { chat_id: msg.chat.id, text: `📨 Rassilka yakunlandi: <b>${okCnt} / ${list.length}</b> obunachiga yetkazildi!`, parse_mode: "HTML" });
     }
 
-    if (bstate) {
+    if (bstate && bstate !== "template_request") {
       let botRep = "";
       if (bstate === "wait_welcome" && text) { botCfg.welcome = text; await saveCfg(); botRep = "✏️ <b>/start xabari yangilandi!</b>"; }
       else if (bstate === "wait_btns" && text) {
@@ -2473,12 +2568,26 @@ async function handleClientBot(botRow, update, platform, database, botCfg, saveC
       return tgApi(clientToken, "copyMessage", { chat_id: msg.chat.id, from_chat_id: item.chat_id, message_id: item.message_id });
     }
 
+    await setBState(env, botId, uid, "");
     return tgApi(clientToken, "sendMessage", {
       chat_id: msg.chat.id,
       text: `🧩 <b>${tplObj.name}</b>\n\n${botCfg.welcome}` + footer,
       parse_mode: "HTML",
-      reply_markup: { keyboard: [[{ text: btn1Label }, { text: btn2Label }]], resize_keyboard: true }
+      reply_markup: { keyboard: [[{ text: btn1Label }, { text: btn2Label }], [{ text: "📝 " + tplObj.requestLabel }]], resize_keyboard: true }
     });
+  }
+
+  if (msg.chat.type === "private" && text === "📝 " + tplObj.requestLabel) {
+    await setBState(env,botId,uid,"template_request");
+    return tgApi(clientToken,"sendMessage",{chat_id:uid,text:tplObj.requestPrompt + "\n\nBekor qilish uchun /start bosing."});
+  }
+  if (msg.chat.type === "private" && bstate === "template_request") {
+    if (!text || text.length > 1500) return tgApi(clientToken,"sendMessage",{chat_id:uid,text:"1–1500 belgidan iborat matn yuboring."});
+    const saved = await env.DB.prepare("INSERT INTO template_requests(user_id,body,created_at) VALUES(?,?,?)").bind(uid,text,Date.now()).run();
+    await setBState(env,botId,uid,"");
+    const ref = tplObj.no + "-" + saved.meta.last_row_id;
+    await tgApi(clientToken,"sendMessage",{chat_id:botRow.owner_id,text:tplObj.name + " · " + tplObj.requestLabel + " #" + ref + "\n[T:" + tplObj.no + "] [ID:" + uid + "]\n" + text});
+    return tgApi(clientToken,"sendMessage",{chat_id:uid,text:"✅ Murojaatingiz saqlandi. Raqami: " + ref});
   }
 
   // 1. MARKET ENGINE
@@ -2814,7 +2923,7 @@ async function handleClientBot(botRow, update, platform, database, botCfg, saveC
   // ADMIN REPLY TO USER IN CLIENT BOT
   if (uid === Number(botRow.owner_id) && msg.reply_to_message && text) {
     const m = ((msg.reply_to_message.text || msg.reply_to_message.caption || "")).match(/\[ID:(\d+)\]/);
-    if (m) {
+    if (m && msg.reply_to_message.from?.id === botId && ((msg.reply_to_message.text || msg.reply_to_message.caption || "").includes("[T:" + tplObj.no + "]") || (allowLegacy && !(msg.reply_to_message.text || msg.reply_to_message.caption || "").includes("[T:")))) {
       await tgApi(clientToken, "sendMessage", { chat_id: Number(m[1]), text: `💬 <b>Admin:</b> ${esc(text)}`, parse_mode: "HTML" });
       return tgApi(clientToken, "sendMessage", { chat_id: msg.chat.id, text: `✅ Javob ID <code>${m[1]}</code> ga yuborildi!`, parse_mode: "HTML" });
     }
@@ -2825,7 +2934,7 @@ async function handleClientBot(botRow, update, platform, database, botCfg, saveC
     await setBState(env, botId, uid, "");
     await tgApi(clientToken, "sendMessage", {
       chat_id: botRow.owner_id,
-      text: `📩 <b>${tplObj.name}</b> [ID:${uid}] ${esc(msg.from.first_name)}:\n${esc(text || "(Media xabar)")}\n<i>Javob uchun Reply qiling.</i>`,
+      text: `📩 <b>${tplObj.name}</b> [T:${tplObj.no}] [ID:${uid}] ${esc(msg.from.first_name)}:\n${esc(text || "(Media xabar)")}\n<i>Javob uchun Reply qiling.</i>`,
       parse_mode: "HTML"
     });
     if (!text) {
