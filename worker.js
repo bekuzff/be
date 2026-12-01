@@ -600,41 +600,38 @@ function getTplObj(botCfg) {
 // =========================================================================
 // HTTP ENTRYPOINT
 // =========================================================================
-function hostingPage(sys) {
-  const cards = Object.entries(TIER_META).map(([tier, plan]) => {
-    const cost = tier === "free" ? plan.defaultPrice30 : sys.prices30[tier];
-    const day = tier === "free" ? plan.defaultPrice1 : sys.prices1[tier];
-    return `<article><h2>${esc(plan.label)}</h2><strong>${esc(String(cost))}</strong><small>30 kun uchun</small><dl><dt>1 kun</dt><dd>${esc(String(day))}</dd><dt>Botlar soni</dt><dd>${Number(sys.limits[tier])}</dd></dl></article>`;
-  }).join("");
-  return new Response(`<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BEKUZ · Bot hosting</title><style>
-*{box-sizing:border-box}body{margin:0;background:#101322;color:#f2f2fa;font:16px/1.55 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:48px 22px}header{border-bottom:1px solid #40435d;padding-bottom:18px;font-weight:750}h1{font-size:clamp(32px,6vw,64px);letter-spacing:-.05em;margin:38px 0 14px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:24px 0 38px}article,details{background:#1b1e32;border:1px solid #373b55;border-radius:16px;padding:20px}h2{font-size:15px;color:#ccbbff}strong{display:block;font-size:25px}small,dt,p{color:#bbc0da}dl{border-top:1px solid #393d55;padding-top:14px;display:grid;grid-template-columns:1fr auto;gap:6px}dd{margin:0}summary,button{cursor:pointer;font-weight:650}input,button{border-radius:8px;font:inherit;padding:10px;margin:5px 0}button{background:#c5b0ff;color:#1c1235;border:0}input{max-width:100%;background:#111423;color:white;border:1px solid #717694}output{display:block}</style>
-<main><header>BEKUZ / Bot hosting</header><h1>Hosting tariflari</h1><section>${cards}</section><details><summary>Administrator · Webhook ulash</summary><p>Master botni shu Worker manziliga ulash uchun Cloudflare’da saqlangan WEBHOOK_SECRET qiymatini kiriting.</p><form><label>Maxfiy kalit<br><input type="password" required autocomplete="off"></label> <button>Webhook’ni ulash</button></form><output role="status"></output></details></main>
-<script>const form=document.querySelector('form'),statusBox=document.querySelector('output');form.onsubmit=async e=>{e.preventDefault();const field=form.querySelector('input'),button=form.querySelector('button');button.disabled=true;statusBox.textContent='Ulanmoqda…';try{const response=await fetch('/init',{method:'POST',headers:{Authorization:'Bearer '+field.value}});field.value='';statusBox.textContent=response.ok?'Telegram webhook ulandi. Botda /start bosing.':response.status===403?'Maxfiy kalitni tekshiring.':'Ulanmadi. Worker sozlamalari va MASTER_TOKEN qiymatini tekshiring.'}catch{statusBox.textContent='Tarmoq xatosi. Qayta urinib ko‘ring.'}finally{button.disabled=false}};</script></html>`,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-frame-options":"DENY","referrer-policy":"no-referrer"}});
+// Telegram faqat shu Worker manziliga ulanadi.
+const TELEGRAM_WORKER_ORIGIN = "https://weathered-term-61c3.bekuzbro.workers.dev";
+
+async function masterWebhookSecret(env) {
+  return env.WEBHOOK_SECRET || clientWebhookSecret("telegram-master:" + masterToken(env));
+}
+
+async function setupTelegram(env, origin) {
+  if (!masterToken(env)) return new Response("BOT_TOKEN qiymatini kiriting.", {status:503});
+  if (!env.DB) return new Response("DB bindingini bekuz_db bazasiga ulang.", {status:503});
+  const secret = await masterWebhookSecret(env);
+  if (!/^[a-zA-Z0-9_-]{1,256}$/.test(secret)) return new Response("WEBHOOK_SECRET formati xato.", {status:503});
+  await ensureDB(env);
+  const lock = await env.DB.prepare("INSERT INTO sys_settings(k,v) VALUES('telegram_setup_time',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v WHERE CAST(v AS INTEGER)< ?").bind(String(Date.now()), Date.now()-15000).run();
+  if (!lock.meta.changes) return new Response("15 soniyadan keyin qayta tekshiring.", {status:429});
+  const result = await tgApi(masterToken(env), "setWebhook", {url: origin + "/master",secret_token:secret});
+  return new Response(result.ok ? "Webhook ulandi. Telegram botga /start yuboring." : "Telegram webhookni qabul qilmadi: " + (result.description || result.error_code), {status:result.ok ? 200 : 502,headers:{"cache-control":"no-store","content-type":"text/plain; charset=utf-8"}});
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const workerOrigin = url.origin;
-
-    if (url.pathname === "/init") {
-      if (!env.WEBHOOK_SECRET || request.headers.get("Authorization") !== `Bearer ${env.WEBHOOK_SECRET}`) return new Response("Forbidden", { status: 403 });
-      if (!env.BOT_RUNTIME || !env.DB || !masterToken(env) || !/^[A-Za-z0-9_-]{1,256}$/.test(env.WEBHOOK_SECRET)) return new Response("Worker sozlamalari to‘liq emas", {status:503});
-      await ensureDB(env);
-      const res = await tgApi(masterToken(env), "setWebhook", { url: `${workerOrigin}/master`, secret_token: env.WEBHOOK_SECRET });
-      return Response.json({ok: res.ok === true}, {status: res.ok ? 200 : 502});
-    }
-
-    if (request.method === "GET" && url.pathname === "/") return hostingPage(await getSysCfg(env));
-    if (request.method !== "POST") {
-      return new Response("Bekuz PRIME ULTIMATE SaaS Platform v15.0 — 24/7 Active!", { status: 200 });
-    }
+    const workerOrigin = env.WORKER_ORIGIN || TELEGRAM_WORKER_ORIGIN;
+    if (url.origin !== workerOrigin) return new Response("Not found", {status:404});
+    if (url.pathname === "/init" && ["GET","POST"].includes(request.method)) return setupTelegram(env, workerOrigin);
+    if (request.method !== "POST") return new Response(null, {status:404});
 
     const update = await request.json().catch(() => null);
     if (!update) return new Response("OK");
 
     if (url.pathname === "/master") {
-      if (!env.WEBHOOK_SECRET || request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET) return new Response("Forbidden", { status: 403 });
+      if (!masterToken(env) || request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== await masterWebhookSecret(env)) return new Response("Forbidden", { status: 403 });
       await handleMasterBot(update, env, workerOrigin);
       return new Response("OK");
     }
@@ -1306,7 +1303,7 @@ async function handleMasterBot(update, env, workerOrigin) {
 
   if (text === "/start" || text.startsWith("/start ")) {
     await env.DB.prepare(`UPDATE users SET state = '' WHERE user_id = ?`).bind(userId).run();
-    await sendLanguagePicker(env, chatId);
+    await sendMainMenu(env, chatId, userId, lang);
     return;
   }
 
@@ -2978,12 +2975,14 @@ async function deployFromComputer() {
     console.log("Cloudflare’ga joylanmoqda: " + name);
     wrangler(["deploy"]);
     const secrets = JSON.parse(wrangler(["secret", "list", "--format", "json"], true));
-    for (const key of ["MASTER_TOKEN", "WEBHOOK_SECRET"]) {
-      if (secrets.some(entry => entry.name === key)) continue;
-      console.log(key === "MASTER_TOKEN" ? "BotFather bergan yangi master tokenni kiriting." : "Webhook uchun yangi maxfiy qiymat kiriting (32 ta lotin harfi va raqam). Uni webhook ulash uchun saqlang.");
+    for (const key of ["MASTER_TOKEN"]) {
+      if (masterToken({}) || secrets.some(entry => entry.name === key)) continue;
+      console.log("BotFather bergan yangi master tokenni kiriting.");
       wrangler(["secret", "put", key]);
     }
-    console.log("Wrangler ko‘rsatgan Worker manzilini oching → Administrator → Webhook ulash. WEBHOOK_SECRET qiymatini kiriting va Telegram botga /start yuboring.");
+    const init = await fetch(TELEGRAM_WORKER_ORIGIN + "/init", {method:"POST", redirect:"error"});
+    if (!init.ok) throw new Error("Webhook ulanmagan. Deploy tarqalgach " + TELEGRAM_WORKER_ORIGIN + "/init ni bir marta oching.");
+    console.log("Webhook ulandi. Telegram botga /start yuboring.");
   } finally {
 
     await fs.rm(temp, { recursive: true, force: true });
