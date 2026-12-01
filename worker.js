@@ -1,4 +1,11 @@
 // ================= ASOSIY SOZLAMALAR =================
+// Faqat Cloudflare'dagi shaxsiy Edit code oynasida quyidagi matnni token bilan almashtiring.
+// GitHub'da haqiqiy tokenni saqlamang.
+const BOT_TOKEN = "BOT_TOKENNI_SHU_YERGA_QOYING";
+
+function masterToken(env) {
+  return env.MASTER_TOKEN || (BOT_TOKEN === "BOT_TOKENNI_SHU_YERGA_QOYING" ? "" : BOT_TOKEN.trim());
+}
 const ADMIN_ID = 8372285180;
 // =====================================================
 
@@ -612,9 +619,9 @@ export default {
 
     if (url.pathname === "/init") {
       if (!env.WEBHOOK_SECRET || request.headers.get("Authorization") !== `Bearer ${env.WEBHOOK_SECRET}`) return new Response("Forbidden", { status: 403 });
-      if (!env.BOT_RUNTIME || !env.DB || !env.MASTER_TOKEN || !/^[A-Za-z0-9_-]{1,256}$/.test(env.WEBHOOK_SECRET)) return new Response("Worker sozlamalari to‘liq emas", {status:503});
+      if (!env.BOT_RUNTIME || !env.DB || !masterToken(env) || !/^[A-Za-z0-9_-]{1,256}$/.test(env.WEBHOOK_SECRET)) return new Response("Worker sozlamalari to‘liq emas", {status:503});
       await ensureDB(env);
-      const res = await tgApi(env.MASTER_TOKEN, "setWebhook", { url: `${workerOrigin}/master`, secret_token: env.WEBHOOK_SECRET });
+      const res = await tgApi(masterToken(env), "setWebhook", { url: `${workerOrigin}/master`, secret_token: env.WEBHOOK_SECRET });
       return Response.json({ok: res.ok === true}, {status: res.ok ? 200 : 502});
     }
 
@@ -680,7 +687,7 @@ async function handleMasterBot(update, env, workerOrigin) {
     const uRow = await getOrCreateUser(env, cb.from);
 
     if (sys.maintenance && userId !== ADMIN_ID) {
-      await tgApi(env.MASTER_TOKEN, "answerCallbackQuery", { callback_query_id: cb.id, text: "🛠 Maintenance mode", show_alert: true });
+      await tgApi(masterToken(env), "answerCallbackQuery", { callback_query_id: cb.id, text: "🛠 Maintenance mode", show_alert: true });
       return;
     }
 
@@ -688,7 +695,7 @@ async function handleMasterBot(update, env, workerOrigin) {
       const chosen = data.split(":")[1];
       if (LANGS[chosen]) {
         await env.DB.prepare(`UPDATE users SET lang = ? WHERE user_id = ?`).bind(chosen, userId).run();
-        await tgApi(env.MASTER_TOKEN, "answerCallbackQuery", { callback_query_id: cb.id, text: LANGS[chosen].name });
+        await tgApi(masterToken(env), "answerCallbackQuery", { callback_query_id: cb.id, text: LANGS[chosen].name });
         await sendMainMenu(env, chatId, userId, chosen);
         return;
       }
@@ -704,7 +711,7 @@ async function handleMasterBot(update, env, workerOrigin) {
         await sendAdminUsersList(chatId, env, Number(data.split(":")[1] || 0));
       } else if (data === "adm_search_user") {
         await env.DB.prepare(`UPDATE users SET state = 'adm_wait_search_user' WHERE user_id = ?`).bind(userId).run();
-        await tgApi(env.MASTER_TOKEN, "sendMessage", {
+        await tgApi(masterToken(env), "sendMessage", {
           chat_id: chatId,
           text: "🔍 <b>SQL Bazadan qidirish:</b>\nUser <code>ID</code>, <code>@username</code> yoki <code>ism</code> yozing:",
           parse_mode: "HTML"
@@ -718,75 +725,75 @@ async function handleMasterBot(update, env, workerOrigin) {
         const targetLang = tUser?.lang || "uz";
         if (tier === "free" || days <= 0) {
           await env.DB.prepare(`UPDATE users SET tier = 'free', tier_exp = 0 WHERE user_id = ?`).bind(Number(targetId)).run();
-          await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: Number(targetId), text: "ℹ️ Tarifingiz FREE holatga o'tkazildi." });
+          await tgApi(masterToken(env), "sendMessage", { chat_id: Number(targetId), text: "ℹ️ Tarifingiz FREE holatga o'tkazildi." });
         } else {
           const exp = Date.now() + days * 86400000;
           await env.DB.prepare(`UPDATE users SET tier = ?, tier_exp = ? WHERE user_id = ?`).bind(tier, exp, Number(targetId)).run();
-          await tgApi(env.MASTER_TOKEN, "sendMessage", {
+          await tgApi(masterToken(env), "sendMessage", {
             chat_id: Number(targetId),
             text: t(targetLang, "plan_approved", { days, label: TIER_META[tier].label }),
             parse_mode: "HTML"
           });
         }
-        await tgApi(env.MASTER_TOKEN, "answerCallbackQuery", { callback_query_id: cb.id, text: `✅ ${tier.toUpperCase()} (${days} kun) berildi!` });
+        await tgApi(masterToken(env), "answerCallbackQuery", { callback_query_id: cb.id, text: `✅ ${tier.toUpperCase()} (${days} kun) berildi!` });
         await sendAdminUserCard(chatId, env, targetId);
         return;
       } else if (data.startsWith("adm_addslot:")) {
         const targetId = Number(data.split(":")[1]);
         await env.DB.prepare(`UPDATE users SET paid_slots = COALESCE(paid_slots, 0) + 1 WHERE user_id = ?`).bind(targetId).run();
-        await tgApi(env.MASTER_TOKEN, "answerCallbackQuery", { callback_query_id: cb.id, text: "✅ +1 Bot ulash sloti berildi!" });
+        await tgApi(masterToken(env), "answerCallbackQuery", { callback_query_id: cb.id, text: "✅ +1 Bot ulash sloti berildi!" });
         await sendAdminUserCard(chatId, env, targetId);
         return;
       } else if (data.startsWith("adm_addbal:")) {
         const targetId = data.split(":")[1];
         await env.DB.prepare(`UPDATE users SET state = ? WHERE user_id = ?`).bind(`adm_wait_addbal:${targetId}`, userId).run();
-        await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: `💰 User <code>${targetId}</code> balansiga qo'shiladigan summani yozing (ayirish uchun <code>-5000</code>):`, parse_mode: "HTML" });
+        await tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: `💰 User <code>${targetId}</code> balansiga qo'shiladigan summani yozing (ayirish uchun <code>-5000</code>):`, parse_mode: "HTML" });
       } else if (data.startsWith("adm_dm:")) {
         const targetId = data.split(":")[1];
         await env.DB.prepare(`UPDATE users SET state = ? WHERE user_id = ?`).bind(`adm_wait_dm:${targetId}`, userId).run();
-        await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: `✉️ User <code>${targetId}</code> ga yuboriladigan xabarni yozing:`, parse_mode: "HTML" });
+        await tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: `✉️ User <code>${targetId}</code> ga yuboriladigan xabarni yozing:`, parse_mode: "HTML" });
       } else if (data.startsWith("adm_toggleban:")) {
         const targetId = Number(data.split(":")[1]);
         const tUser = await getUserRow(env, targetId);
         const nextBan = tUser?.banned ? 0 : 1;
         await env.DB.prepare(`UPDATE users SET banned = ? WHERE user_id = ?`).bind(nextBan, targetId).run();
-        await tgApi(env.MASTER_TOKEN, "answerCallbackQuery", { callback_query_id: cb.id, text: nextBan ? "🚫 Bloklandi!" : "✅ Blokdan chiqarildi!" });
+        await tgApi(masterToken(env), "answerCallbackQuery", { callback_query_id: cb.id, text: nextBan ? "🚫 Bloklandi!" : "✅ Blokdan chiqarildi!" });
         await sendAdminUserCard(chatId, env, targetId);
         return;
       } else if (data === "adm_set_card") {
         await env.DB.prepare(`UPDATE users SET state = 'adm_wait_card' WHERE user_id = ?`).bind(userId).run();
-        await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: "💳 Yangi to'lov kartasi raqami va egasini yuboring:" });
+        await tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: "💳 Yangi to'lov kartasi raqami va egasini yuboring:" });
       } else if (data === "adm_set_botfee") {
         await env.DB.prepare(`UPDATE users SET state = 'adm_wait_botfee' WHERE user_id = ?`).bind(userId).run();
-        await tgApi(env.MASTER_TOKEN, "sendMessage", {
+        await tgApi(masterToken(env), "sendMessage", {
           chat_id: chatId,
           text: `🔌 <b>Yangi bot ulash uchun 1 martalik to'lov narxini yuboring</b> (bepul qilish uchun <code>0</code> yozing):\nHozirgi narx: <b>${sys.bot_fee}</b>`,
           parse_mode: "HTML"
         });
       } else if (data === "adm_set_prices30") {
         await env.DB.prepare(`UPDATE users SET state = 'adm_wait_prices30' WHERE user_id = ?`).bind(userId).run();
-        await tgApi(env.MASTER_TOKEN, "sendMessage", {
+        await tgApi(masterToken(env), "sendMessage", {
           chat_id: chatId,
           text: `💰 <b>30 KUNLIK tarif narxlarini yuboring</b> (<code>PLUS | PRO | ULTRA</code>):\nHozirgi: <code>${sys.prices30.plus} | ${sys.prices30.pro} | ${sys.prices30.ultra}</code>`,
           parse_mode: "HTML"
         });
       } else if (data === "adm_set_prices1") {
         await env.DB.prepare(`UPDATE users SET state = 'adm_wait_prices1' WHERE user_id = ?`).bind(userId).run();
-        await tgApi(env.MASTER_TOKEN, "sendMessage", {
+        await tgApi(masterToken(env), "sendMessage", {
           chat_id: chatId,
           text: `⚡ <b>1 KUNLIK tarif narxlarini yuboring</b> (<code>PLUS | PRO | ULTRA</code>):\nHozirgi: <code>${sys.prices1.plus} | ${sys.prices1.pro} | ${sys.prices1.ultra}</code>`,
           parse_mode: "HTML"
         });
       } else if (data === "adm_set_limits") {
         await env.DB.prepare(`UPDATE users SET state = 'adm_wait_limits' WHERE user_id = ?`).bind(userId).run();
-        await tgApi(env.MASTER_TOKEN, "sendMessage", {
+        await tgApi(masterToken(env), "sendMessage", {
           chat_id: chatId,
           text: `📊 <b>Bot limitlarini yuboring</b> (<code>FREE PLUS PRO ULTRA</code>):\nHozirgi: <code>${sys.limits.free} ${sys.limits.plus} ${sys.limits.pro} ${sys.limits.ultra}</code>`,
           parse_mode: "HTML"
         });
       } else if (data === "adm_set_ref") {
         await env.DB.prepare(`UPDATE users SET state = 'adm_wait_ref' WHERE user_id = ?`).bind(userId).run();
-        await tgApi(env.MASTER_TOKEN, "sendMessage", {
+        await tgApi(masterToken(env), "sendMessage", {
           chat_id: chatId,
           text: `💸 <b>Referal bonus va minimal pul yechish summasini yozing</b> (<code>BONUS MIN</code>):\nHozirgi: <code>${sys.ref_bonus} ${sys.ref_min}</code>`,
           parse_mode: "HTML"
@@ -794,7 +801,7 @@ async function handleMasterBot(update, env, workerOrigin) {
       } else if (data === "adm_promos") {
         const resP = await env.DB.prepare(`SELECT * FROM promos WHERE uses_left > 0`).all();
         const pList = (resP.results || []).map((p) => `• <code>${p.code}</code> — ${p.tier.toUpperCase()} (${p.days} kun) | Qoldi: ${p.uses_left} ta`).join("\n") || "Aktiv promokodlar yo'q";
-        await tgApi(env.MASTER_TOKEN, "sendMessage", {
+        await tgApi(masterToken(env), "sendMessage", {
           chat_id: chatId,
           text: `🎟 <b>AKTIV PROMOKODLAR:</b>\n\n${pList}`,
           parse_mode: "HTML",
@@ -802,7 +809,7 @@ async function handleMasterBot(update, env, workerOrigin) {
         });
       } else if (data === "adm_new_promo") {
         await env.DB.prepare(`UPDATE users SET state = 'adm_wait_promo' WHERE user_id = ?`).bind(userId).run();
-        await tgApi(env.MASTER_TOKEN, "sendMessage", {
+        await tgApi(masterToken(env), "sendMessage", {
           chat_id: chatId,
           text: "🎟 <b>Yangi promokod formati:</b>\n<code>KOD | TARIF(plus/pro/ultra) | KUN | SONI</code>\nMasalan: <code>PRIME2026 | pro | 7 | 50</code>",
           parse_mode: "HTML"
@@ -810,23 +817,23 @@ async function handleMasterBot(update, env, workerOrigin) {
       } else if (data === "adm_toggle_maint") {
         sys.maintenance = !sys.maintenance;
         await saveSysCfg(env, sys);
-        await tgApi(env.MASTER_TOKEN, "answerCallbackQuery", { callback_query_id: cb.id, text: sys.maintenance ? "🛠 Texnik rejim YOQILDI" : "✅ Platforma OCHILDI" });
+        await tgApi(masterToken(env), "answerCallbackQuery", { callback_query_id: cb.id, text: sys.maintenance ? "🛠 Texnik rejim YOQILDI" : "✅ Platforma OCHILDI" });
         await sendSuperAdminPanel(chatId, env, sys);
         return;
       } else if (data === "adm_set_footer") {
         await env.DB.prepare(`UPDATE users SET state = 'adm_wait_footer' WHERE user_id = ?`).bind(userId).run();
-        await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: "🏷 Bepul botlar tagidagi reklama matnini yuboring:" });
+        await tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: "🏷 Bepul botlar tagidagi reklama matnini yuboring:" });
       } else if (data === "adm_set_sub") {
         await env.DB.prepare(`UPDATE users SET state = 'adm_wait_sub' WHERE user_id = ?`).bind(userId).run();
-        await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: "📢 Majburiy kanal (<code>@kanal</code>) yoki o'chirish uchun <code>off</code> yuboring:", parse_mode: "HTML" });
+        await tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: "📢 Majburiy kanal (<code>@kanal</code>) yoki o'chirish uchun <code>off</code> yuboring:", parse_mode: "HTML" });
       } else if (data === "adm_all_bots") {
         const resBots = await env.DB.prepare(`SELECT bot_id, username, owner_id FROM bots ORDER BY created_at DESC LIMIT 25`).all();
         const list = (resBots.results || []).map((b, i) => `${i + 1}. @${b.username} (ID: <code>${b.bot_id}</code> | Egasi: <code>${b.owner_id}</code>)`).join("\n") || "Hozircha botlar yo'q";
         await env.DB.prepare(`UPDATE users SET state = 'adm_wait_kill_bot' WHERE user_id = ?`).bind(userId).run();
-        await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: `🤖 <b>SQL Bazadagi aktiv botlar:</b>\n${list}\n\nO'chirish uchun Bot ID yuboring:`, parse_mode: "HTML" });
+        await tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: `🤖 <b>SQL Bazadagi aktiv botlar:</b>\n${list}\n\nO'chirish uchun Bot ID yuboring:`, parse_mode: "HTML" });
       } else if (data === "adm_broadcast") {
         await env.DB.prepare(`UPDATE users SET state = 'adm_wait_broadcast' WHERE user_id = ?`).bind(userId).run();
-        await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: "📨 Barcha foydalanuvchilarga yuboriladigan postni (matn, rasm yoki video) yuboring:" });
+        await tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: "📨 Barcha foydalanuvchilarga yuboriladigan postni (matn, rasm yoki video) yuboring:" });
       } else if (data.startsWith("approve_plan:")) {
         const [, targetId, tier, daysStr] = data.split(":");
         const days = Number(daysStr || 30);
@@ -834,13 +841,13 @@ async function handleMasterBot(update, env, workerOrigin) {
         const targetLang = tUser?.lang || "uz";
         const exp = Date.now() + days * 86400000;
         await env.DB.prepare(`UPDATE users SET tier = ?, tier_exp = ? WHERE user_id = ?`).bind(tier, exp, Number(targetId)).run();
-        await tgApi(env.MASTER_TOKEN, "editMessageCaption", {
+        await tgApi(masterToken(env), "editMessageCaption", {
           chat_id: chatId,
           message_id: cb.message.message_id,
           caption: (cb.message.caption || "") + `\n\n✅ <b>TASDIQLANDI: ${tier.toUpperCase()} (${days} kun)</b>`,
           parse_mode: "HTML"
         });
-        await tgApi(env.MASTER_TOKEN, "sendMessage", {
+        await tgApi(masterToken(env), "sendMessage", {
           chat_id: Number(targetId),
           text: t(targetLang, "plan_approved", { days, label: TIER_META[tier]?.label || tier.toUpperCase() }),
           parse_mode: "HTML"
@@ -850,13 +857,13 @@ async function handleMasterBot(update, env, workerOrigin) {
         const tUser = await getUserRow(env, targetId);
         const targetLang = tUser?.lang || "uz";
         await env.DB.prepare(`UPDATE users SET paid_slots = COALESCE(paid_slots, 0) + 1 WHERE user_id = ?`).bind(targetId).run();
-        await tgApi(env.MASTER_TOKEN, "editMessageCaption", {
+        await tgApi(masterToken(env), "editMessageCaption", {
           chat_id: chatId,
           message_id: cb.message.message_id,
           caption: (cb.message.caption || "") + `\n\n✅ <b>TASDIQLANDI: +1 BOT ULASH SLOTI</b>`,
           parse_mode: "HTML"
         });
-        await tgApi(env.MASTER_TOKEN, "sendMessage", {
+        await tgApi(masterToken(env), "sendMessage", {
           chat_id: targetId,
           text: t(targetLang, "slot_approved"),
           parse_mode: "HTML"
@@ -865,37 +872,37 @@ async function handleMasterBot(update, env, workerOrigin) {
         const targetId = Number(data.split(":")[1]);
         const tUser = await getUserRow(env, targetId);
         const targetLang = tUser?.lang || "uz";
-        await tgApi(env.MASTER_TOKEN, "editMessageCaption", {
+        await tgApi(masterToken(env), "editMessageCaption", {
           chat_id: chatId,
           message_id: cb.message.message_id,
           caption: (cb.message.caption || "") + "\n\n❌ <b>RAD ETILDI</b>",
           parse_mode: "HTML"
         });
-        await tgApi(env.MASTER_TOKEN, "sendMessage", {
+        await tgApi(masterToken(env), "sendMessage", {
           chat_id: targetId,
           text: t(targetLang, "plan_rejected"),
           parse_mode: "HTML"
         });
       } else if (data.startsWith("wd_ok:")) {
         const [, targetIdStr, amtStr] = data.split(":");
-        await tgApi(env.MASTER_TOKEN, "editMessageReplyMarkup", { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [[{ text: "✅ TO'LAB BERILDI", callback_data: "none" }]] } });
-        await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: Number(targetIdStr), text: `✅ <b>${Number(amtStr).toLocaleString()} so'm</b> yechish so'rovingiz kartangizga o'tkazib berildi!`, parse_mode: "HTML" });
+        await tgApi(masterToken(env), "editMessageReplyMarkup", { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [[{ text: "✅ TO'LAB BERILDI", callback_data: "none" }]] } });
+        await tgApi(masterToken(env), "sendMessage", { chat_id: Number(targetIdStr), text: `✅ <b>${Number(amtStr).toLocaleString()} so'm</b> yechish so'rovingiz kartangizga o'tkazib berildi!`, parse_mode: "HTML" });
       } else if (data.startsWith("wd_no:")) {
         const [, targetIdStr, amtStr] = data.split(":");
         await env.DB.prepare(`UPDATE users SET balance = COALESCE(balance, 0) + ? WHERE user_id = ?`).bind(Number(amtStr), Number(targetIdStr)).run();
-        await tgApi(env.MASTER_TOKEN, "editMessageReplyMarkup", { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [[{ text: "❌ RAD ETILDI", callback_data: "none" }]] } });
-        await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: Number(targetIdStr), text: `❌ Pul yechish so'rovingiz rad etildi va <b>${Number(amtStr).toLocaleString()} so'm</b> balansingizga qaytarildi.`, parse_mode: "HTML" });
+        await tgApi(masterToken(env), "editMessageReplyMarkup", { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [[{ text: "❌ RAD ETILDI", callback_data: "none" }]] } });
+        await tgApi(masterToken(env), "sendMessage", { chat_id: Number(targetIdStr), text: `❌ Pul yechish so'rovingiz rad etildi va <b>${Number(amtStr).toLocaleString()} so'm</b> balansingizga qaytarildi.`, parse_mode: "HTML" });
       }
     }
 
     if (data === "usr_promo") {
       await env.DB.prepare(`UPDATE users SET state = 'wait_promo_code' WHERE user_id = ?`).bind(userId).run();
-      await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: "🎟 <b>Promokodingizni kiriting:</b>", parse_mode: "HTML" });
+      await tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: "🎟 <b>Promokodingizni kiriting:</b>", parse_mode: "HTML" });
     } else if (data === "usr_ref") {
-      const meBot = await tgApi(env.MASTER_TOKEN, "getMe");
+      const meBot = await tgApi(masterToken(env), "getMe");
       const botUname = meBot.result?.username || "bot";
       const refCntRow = await env.DB.prepare(`SELECT COUNT(*) AS c FROM users WHERE ref_by = ?`).bind(userId).first();
-      await tgApi(env.MASTER_TOKEN, "sendMessage", {
+      await tgApi(masterToken(env), "sendMessage", {
         chat_id: chatId,
         text:
           `🔗 <b>HAMKORLIK VA REFERAL DASTURI</b>\n\n` +
@@ -910,11 +917,11 @@ async function handleMasterBot(update, env, workerOrigin) {
     } else if (data === "withdraw_bal") {
       const curBal = Number(uRow.balance || 0);
       if (curBal < sys.ref_min) {
-        await tgApi(env.MASTER_TOKEN, "answerCallbackQuery", { callback_query_id: cb.id, text: `⚠️ Minimal yechish summasi: ${sys.ref_min.toLocaleString()} so'm`, show_alert: true });
+        await tgApi(masterToken(env), "answerCallbackQuery", { callback_query_id: cb.id, text: `⚠️ Minimal yechish summasi: ${sys.ref_min.toLocaleString()} so'm`, show_alert: true });
         return;
       }
       await env.DB.prepare(`UPDATE users SET state = 'wait_withdraw_card' WHERE user_id = ?`).bind(userId).run();
-      await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: `💳 <b>${curBal.toLocaleString()} so'm</b> yechish uchun karta raqamingiz va ism-familiyangizni yuboring:`, parse_mode: "HTML" });
+      await tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: `💳 <b>${curBal.toLocaleString()} so'm</b> yechish uchun karta raqamingiz va ism-familiyangizni yuboring:`, parse_mode: "HTML" });
     } else if (data.startsWith("choose_plan:")) {
       const [, tier, daysStr] = data.split(":");
       const days = Number(daysStr || 30);
@@ -922,7 +929,7 @@ async function handleMasterBot(update, env, workerOrigin) {
       if (meta && tier !== "free") {
         const price = days === 1 ? sys.prices1[tier] : sys.prices30[tier];
         await env.DB.prepare(`UPDATE users SET state = ? WHERE user_id = ?`).bind(`wait_receipt:${tier}:${days}`, userId).run();
-        await tgApi(env.MASTER_TOKEN, "sendMessage", {
+        await tgApi(masterToken(env), "sendMessage", {
           chat_id: chatId,
           text: t(lang, "send_receipt", {
             label: meta.label,
@@ -943,7 +950,7 @@ async function handleMasterBot(update, env, workerOrigin) {
       if (!botRow) return;
       const botCfg = JSON.parse(botRow.cfg);
       const curTpl = getTplObj(botCfg);
-      await tgApi(env.MASTER_TOKEN, "sendMessage", {
+      await tgApi(masterToken(env), "sendMessage", {
         chat_id: chatId,
         text:
           `⚙️ <b>@${botRow.username}</b> (PRIME Cloud Hosting)\n\n` +
@@ -969,7 +976,7 @@ async function handleMasterBot(update, env, workerOrigin) {
       if (!tplObj || !botRow) return;
 
       if (!canUseTemplate(userPlan, tplObj)) {
-        await tgApi(env.MASTER_TOKEN, "sendMessage", {
+        await tgApi(masterToken(env), "sendMessage", {
           chat_id: chatId,
           text: t(lang, "locked_tpl", { no: tplObj.no, name: tplObj.name, req: TIER_META[tplObj.tier].label }),
           parse_mode: "HTML",
@@ -983,7 +990,7 @@ async function handleMasterBot(update, env, workerOrigin) {
         botCfg.btn2 = tplObj.btn2;
         botCfg.welcome = `👋 <b>${tplObj.name}</b>\n<i>${tplObj.note}</i>`;
         await runtimeCall(env, botRow, "template", { patch: botCfg });
-        await tgApi(env.MASTER_TOKEN, "sendMessage", {
+        await tgApi(masterToken(env), "sendMessage", {
           chat_id: chatId,
           text: t(lang, "tpl_applied", {
             username: botRow.username,
@@ -998,10 +1005,10 @@ async function handleMasterBot(update, env, workerOrigin) {
     } else if (data.startsWith("del_bot:")) {
       const botId = Number(data.split(":")[1]);
       const ok = await deleteClientBot(env, botId, userId, false);
-      await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: ok ? "🗑 Bot o'chirildi / Deleted." : "⚠️ Not found." });
+      await tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: ok ? "🗑 Bot o'chirildi / Deleted." : "⚠️ Not found." });
     }
 
-    await tgApi(env.MASTER_TOKEN, "answerCallbackQuery", { callback_query_id: cb.id });
+    await tgApi(masterToken(env), "answerCallbackQuery", { callback_query_id: cb.id });
     return;
   }
 
@@ -1021,13 +1028,13 @@ async function handleMasterBot(update, env, workerOrigin) {
   const lang = uRow.lang;
 
   if (sys.maintenance && userId !== ADMIN_ID) {
-    return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: t(lang, "maint_msg"), parse_mode: "HTML" });
+    return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: t(lang, "maint_msg"), parse_mode: "HTML" });
   }
 
   if (userId !== ADMIN_ID && sys.force_sub) {
-    const m = await tgApi(env.MASTER_TOKEN, "getChatMember", { chat_id: sys.force_sub, user_id: userId });
+    const m = await tgApi(masterToken(env), "getChatMember", { chat_id: sys.force_sub, user_id: userId });
     if (!m.ok || ["left", "kicked"].includes(m.result?.status)) {
-      await tgApi(env.MASTER_TOKEN, "sendMessage", {
+      await tgApi(masterToken(env), "sendMessage", {
         chat_id: chatId,
         text: `📢 Subscribe to ${sys.force_sub} first and press /start:`,
         reply_markup: { inline_keyboard: [[{ text: "📢 Subscribe", url: `https://t.me/${sys.force_sub.replace("@", "")}` }]] }
@@ -1044,11 +1051,11 @@ async function handleMasterBot(update, env, workerOrigin) {
     let sent = 0;
     let failed = 0;
     for (const row of allU.results || []) {
-      const r = await tgApi(env.MASTER_TOKEN, "copyMessage", { chat_id: row.user_id, from_chat_id: chatId, message_id: msg.message_id });
+      const r = await tgApi(masterToken(env), "copyMessage", { chat_id: row.user_id, from_chat_id: chatId, message_id: msg.message_id });
       if (r.ok) sent++;
       else failed++;
     }
-    return tgApi(env.MASTER_TOKEN, "sendMessage", {
+    return tgApi(masterToken(env), "sendMessage", {
       chat_id: chatId,
       text: `📨 <b>Rassilka yakunlandi!</b>\n✅ Yetkazildi: <b>${sent} ta</b>\n❌ Bloklagan: <b>${failed} ta</b>`,
       parse_mode: "HTML"
@@ -1062,7 +1069,7 @@ async function handleMasterBot(update, env, workerOrigin) {
     await env.DB.prepare(`UPDATE users SET state = '' WHERE user_id = ?`).bind(userId).run();
     const price = days === 1 ? sys.prices1[tier] : sys.prices30[tier];
 
-    await tgApi(env.MASTER_TOKEN, "sendPhoto", {
+    await tgApi(masterToken(env), "sendPhoto", {
       chat_id: ADMIN_ID,
       photo: photoId,
       caption:
@@ -1085,14 +1092,14 @@ async function handleMasterBot(update, env, workerOrigin) {
         ]
       }
     });
-    await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: t(lang, "receipt_sent"), parse_mode: "HTML" });
+    await tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: t(lang, "receipt_sent"), parse_mode: "HTML" });
     return;
   }
 
   if (state === "wait_slot_receipt" && msg.photo) {
     const photoId = msg.photo[msg.photo.length - 1].file_id;
     await env.DB.prepare(`UPDATE users SET state = '' WHERE user_id = ?`).bind(userId).run();
-    await tgApi(env.MASTER_TOKEN, "sendPhoto", {
+    await tgApi(masterToken(env), "sendPhoto", {
       chat_id: ADMIN_ID,
       photo: photoId,
       caption:
@@ -1108,18 +1115,18 @@ async function handleMasterBot(update, env, workerOrigin) {
         ]]
       }
     });
-    await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: t(lang, "receipt_sent"), parse_mode: "HTML" });
+    await tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: t(lang, "receipt_sent"), parse_mode: "HTML" });
     return;
   }
 
   if (state === "wait_support_msg" && text) {
     await env.DB.prepare(`UPDATE users SET state = '' WHERE user_id = ?`).bind(userId).run();
-    await tgApi(env.MASTER_TOKEN, "sendMessage", {
+    await tgApi(masterToken(env), "sendMessage", {
       chat_id: ADMIN_ID,
       text: `🆘 <b>Yangi murojaat</b> [UID:${userId}]\n👤 ${esc(msg.from.first_name)} (@${msg.from.username || "yo'q"}):\n\n${esc(text)}\n\n<i>Javob uchun Reply qiling.</i>`,
       parse_mode: "HTML"
     });
-    await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: t(lang, "help_sent") });
+    await tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: t(lang, "help_sent") });
     return;
   }
 
@@ -1128,11 +1135,11 @@ async function handleMasterBot(update, env, workerOrigin) {
     const code = text.toUpperCase();
     const pRow = await env.DB.prepare(`SELECT * FROM promos WHERE code = ? AND uses_left > 0`).bind(code).first();
     if (!pRow) {
-      return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: "❌ <b>Promokod yaroqsiz yoki tugagan!</b>", parse_mode: "HTML" });
+      return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: "❌ <b>Promokod yaroqsiz yoki tugagan!</b>", parse_mode: "HTML" });
     }
     const claimed = await env.DB.prepare(`SELECT 1 FROM promo_claims WHERE code = ? AND user_id = ?`).bind(code, userId).first();
     if (claimed) {
-      return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: "⚠️ Siz ushbu promokoddan avval foydalangansiz!" });
+      return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: "⚠️ Siz ushbu promokoddan avval foydalangansiz!" });
     }
     const exp = Date.now() + Number(pRow.days) * 86400000;
     await env.DB.batch([
@@ -1140,7 +1147,7 @@ async function handleMasterBot(update, env, workerOrigin) {
       env.DB.prepare(`UPDATE promos SET uses_left = uses_left - 1 WHERE code = ?`).bind(code),
       env.DB.prepare(`UPDATE users SET tier = ?, tier_exp = ? WHERE user_id = ?`).bind(pRow.tier, exp, userId)
     ]);
-    return tgApi(env.MASTER_TOKEN, "sendMessage", {
+    return tgApi(masterToken(env), "sendMessage", {
       chat_id: chatId,
       text: `🎉 <b>Promokod muvaffaqiyatli faollashtirildi!</b>\nSizga <b>${pRow.days} kunlik ${TIER_META[pRow.tier]?.label || pRow.tier.toUpperCase()}</b> tarifi berildi!`,
       parse_mode: "HTML"
@@ -1152,7 +1159,7 @@ async function handleMasterBot(update, env, workerOrigin) {
     const curBal = Number(uRow.balance || 0);
     if (curBal < sys.ref_min) return;
     await env.DB.prepare(`UPDATE users SET balance = 0 WHERE user_id = ?`).bind(userId).run();
-    await tgApi(env.MASTER_TOKEN, "sendMessage", {
+    await tgApi(masterToken(env), "sendMessage", {
       chat_id: ADMIN_ID,
       text: `💸 <b>PUL YECHISH SO'ROVI!</b>\n\n👤 ${esc(msg.from.first_name)} (ID: <code>${userId}</code>)\n💰 <b>Summa:</b> ${curBal.toLocaleString()} so'm\n💳 <b>Karta:</b> <code>${esc(text)}</code>`,
       parse_mode: "HTML",
@@ -1163,14 +1170,14 @@ async function handleMasterBot(update, env, workerOrigin) {
         ]]
       }
     });
-    return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: "✅ Pul yechish so'rovingiz adminga yuborildi! Tez orada kartangizga tushiriladi." });
+    return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: "✅ Pul yechish so'rovingiz adminga yuborildi! Tez orada kartangizga tushiriladi." });
   }
 
   if (userId === ADMIN_ID && msg.reply_to_message && text) {
     const m = (msg.reply_to_message.text || "").match(/\[UID:(\d+)\]/);
     if (m) {
-      const r = await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: Number(m[1]), text: `💬 <b>Admin:</b>\n\n${esc(text)}`, parse_mode: "HTML" });
-      await tgApi(env.MASTER_TOKEN, "sendMessage", {
+      const r = await tgApi(masterToken(env), "sendMessage", { chat_id: Number(m[1]), text: `💬 <b>Admin:</b>\n\n${esc(text)}`, parse_mode: "HTML" });
+      await tgApi(masterToken(env), "sendMessage", {
         chat_id: chatId,
         text: r.ok ? `✅ Javob ID <code>${m[1]}</code> ga yuborildi!` : "⚠️ Foydalanuvchi botni bloklagan.",
         parse_mode: "HTML"
@@ -1192,12 +1199,12 @@ async function handleMasterBot(update, env, workerOrigin) {
       ).bind(q, q, q).all();
       const matches = res.results || [];
       if (!matches.length) {
-        return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: `⚠️ «<b>${esc(text)}</b>» bo'yicha SQL bazadan foydalanuvchi topilmadi.`, parse_mode: "HTML" });
+        return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: `⚠️ «<b>${esc(text)}</b>» bo'yicha SQL bazadan foydalanuvchi topilmadi.`, parse_mode: "HTML" });
       }
       if (matches.length === 1) {
         return sendAdminUserCard(chatId, env, matches[0].user_id);
       }
-      return tgApi(env.MASTER_TOKEN, "sendMessage", {
+      return tgApi(masterToken(env), "sendMessage", {
         chat_id: chatId,
         text: `🔍 <b>Topilgan foydalanuvchilar (${matches.length} ta):</b>`,
         parse_mode: "HTML",
@@ -1212,15 +1219,15 @@ async function handleMasterBot(update, env, workerOrigin) {
       const targetId = Number(state.split(":")[1]);
       const delta = Number(text.replace(/\s+/g, ""));
       await env.DB.prepare(`UPDATE users SET state = '' WHERE user_id = ?`).bind(userId).run();
-      if (isNaN(delta)) return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: "❌ Raqam kiriting." });
+      if (isNaN(delta)) return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: "❌ Raqam kiriting." });
       await env.DB.prepare(`UPDATE users SET balance = MAX(0, COALESCE(balance, 0) + ?) WHERE user_id = ?`).bind(delta, targetId).run();
-      await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: `✅ User <code>${targetId}</code> balansiga <b>${delta.toLocaleString()} so'm</b> o'zgartirish kiritildi.`, parse_mode: "HTML" });
+      await tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: `✅ User <code>${targetId}</code> balansiga <b>${delta.toLocaleString()} so'm</b> o'zgartirish kiritildi.`, parse_mode: "HTML" });
       return sendAdminUserCard(chatId, env, targetId);
     } else if (state.startsWith("adm_wait_dm:")) {
       const targetId = Number(state.split(":")[1]);
       await env.DB.prepare(`UPDATE users SET state = '' WHERE user_id = ?`).bind(userId).run();
-      const r = await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: targetId, text: `📩 <b>Admin xabari:</b>\n\n${esc(text)}`, parse_mode: "HTML" });
-      return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: r.ok ? "✅ Xabar yetkazildi!" : "⚠️ User botni bloklagan." });
+      const r = await tgApi(masterToken(env), "sendMessage", { chat_id: targetId, text: `📩 <b>Admin xabari:</b>\n\n${esc(text)}`, parse_mode: "HTML" });
+      return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: r.ok ? "✅ Xabar yetkazildi!" : "⚠️ User botni bloklagan." });
     } else if (state === "adm_wait_promo") {
       const [codeRaw, tierRaw, daysRaw, usesRaw] = text.split("|").map((s) => s.trim());
       const tier = (tierRaw || "").toLowerCase();
@@ -1228,7 +1235,7 @@ async function handleMasterBot(update, env, workerOrigin) {
       const uses = Number(usesRaw);
       if (!codeRaw || !["plus", "pro", "ultra"].includes(tier) || isNaN(days) || isNaN(uses)) {
         await env.DB.prepare(`UPDATE users SET state = '' WHERE user_id = ?`).bind(userId).run();
-        return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: "❌ Format: <code>PRIME2026 | pro | 7 | 50</code>", parse_mode: "HTML" });
+        return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: "❌ Format: <code>PRIME2026 | pro | 7 | 50</code>", parse_mode: "HTML" });
       }
       await env.DB.prepare(`INSERT OR REPLACE INTO promos (code, tier, days, uses_left) VALUES (?, ?, ?, ?)`).bind(codeRaw.toUpperCase(), tier, days, uses).run();
       report = `🎟 <b>Promokod yaratildi:</b> <code>${codeRaw.toUpperCase()}</code> (${tier.toUpperCase()}, ${days} kun, ${uses} ta)`;
@@ -1236,7 +1243,7 @@ async function handleMasterBot(update, env, workerOrigin) {
       const [rb, rm] = text.split(/\s+/).map(Number);
       if (isNaN(rb) || isNaN(rm)) {
         await env.DB.prepare(`UPDATE users SET state = '' WHERE user_id = ?`).bind(userId).run();
-        return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: "❌ Format: <code>1000 15000</code>", parse_mode: "HTML" });
+        return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: "❌ Format: <code>1000 15000</code>", parse_mode: "HTML" });
       }
       sys.ref_bonus = rb;
       sys.ref_min = rm;
@@ -1256,7 +1263,7 @@ async function handleMasterBot(update, env, workerOrigin) {
       const parts = text.split("|").map((s) => s.trim());
       if (parts.length < 3) {
         await env.DB.prepare(`UPDATE users SET state = '' WHERE user_id = ?`).bind(userId).run();
-        return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: "❌ Format: <code>15 000 so'm | 25 000 so'm | 45 000 so'm</code>", parse_mode: "HTML" });
+        return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: "❌ Format: <code>15 000 so'm | 25 000 so'm | 45 000 so'm</code>", parse_mode: "HTML" });
       }
       [sys.prices30.plus, sys.prices30.pro, sys.prices30.ultra] = parts;
       await saveSysCfg(env, sys);
@@ -1265,7 +1272,7 @@ async function handleMasterBot(update, env, workerOrigin) {
       const parts = text.split("|").map((s) => s.trim());
       if (parts.length < 3) {
         await env.DB.prepare(`UPDATE users SET state = '' WHERE user_id = ?`).bind(userId).run();
-        return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: "❌ Format: <code>2 000 so'm | 4 000 so'm | 7 000 so'm</code>", parse_mode: "HTML" });
+        return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: "❌ Format: <code>2 000 so'm | 4 000 so'm | 7 000 so'm</code>", parse_mode: "HTML" });
       }
       [sys.prices1.plus, sys.prices1.pro, sys.prices1.ultra] = parts;
       await saveSysCfg(env, sys);
@@ -1274,7 +1281,7 @@ async function handleMasterBot(update, env, workerOrigin) {
       const nums = text.split(/\s+/).map(Number);
       if (nums.length < 4 || nums.some((n) => isNaN(n) || n < 0)) {
         await env.DB.prepare(`UPDATE users SET state = '' WHERE user_id = ?`).bind(userId).run();
-        return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: "❌ Format: <code>2 5 15 50</code>", parse_mode: "HTML" });
+        return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: "❌ Format: <code>2 5 15 50</code>", parse_mode: "HTML" });
       }
       [sys.limits.free, sys.limits.plus, sys.limits.pro, sys.limits.ultra] = nums;
       await saveSysCfg(env, sys);
@@ -1293,7 +1300,7 @@ async function handleMasterBot(update, env, workerOrigin) {
     }
 
     await env.DB.prepare(`UPDATE users SET state = '' WHERE user_id = ?`).bind(userId).run();
-    await tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: report, parse_mode: "HTML" });
+    await tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: report, parse_mode: "HTML" });
     return;
   }
 
@@ -1320,7 +1327,7 @@ async function handleMasterBot(update, env, workerOrigin) {
     const limit = sys.limits[plan.tier] ?? sys.limits.free;
 
     if (curCount >= limit) {
-      return tgApi(env.MASTER_TOKEN, "sendMessage", {
+      return tgApi(masterToken(env), "sendMessage", {
         chat_id: chatId,
         text: t(lang, "limit_hit", { count: curCount, limit }),
         parse_mode: "HTML",
@@ -1331,7 +1338,7 @@ async function handleMasterBot(update, env, workerOrigin) {
     const feeActive = sys.bot_fee && sys.bot_fee !== "0" && userId !== ADMIN_ID;
     if (feeActive && Number(uRow.paid_slots || 0) <= 0) {
       await env.DB.prepare(`UPDATE users SET state = 'wait_slot_receipt' WHERE user_id = ?`).bind(userId).run();
-      return tgApi(env.MASTER_TOKEN, "sendMessage", {
+      return tgApi(masterToken(env), "sendMessage", {
         chat_id: chatId,
         text: t(lang, "need_slot_pay", { fee: sys.bot_fee, card: sys.card }),
         parse_mode: "HTML"
@@ -1339,14 +1346,14 @@ async function handleMasterBot(update, env, workerOrigin) {
     }
 
     await env.DB.prepare(`UPDATE users SET state = 'wait_token' WHERE user_id = ?`).bind(userId).run();
-    return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: t(lang, "send_token"), parse_mode: "HTML" });
+    return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: t(lang, "send_token"), parse_mode: "HTML" });
   }
 
   if ([LANGS.uz.btn_my, LANGS.ru.btn_my, LANGS.en.btn_my].includes(text)) {
     const resBots = await env.DB.prepare(`SELECT bot_id, username FROM bots WHERE owner_id = ? ORDER BY created_at DESC`).bind(userId).all();
     const userBots = resBots.results || [];
-    if (!userBots.length) return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: t(lang, "no_bots") });
-    return tgApi(env.MASTER_TOKEN, "sendMessage", {
+    if (!userBots.length) return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: t(lang, "no_bots") });
+    return tgApi(masterToken(env), "sendMessage", {
       chat_id: chatId,
       text: t(lang, "your_bots"),
       parse_mode: "HTML",
@@ -1356,7 +1363,7 @@ async function handleMasterBot(update, env, workerOrigin) {
 
   if ([LANGS.uz.btn_tpl, LANGS.ru.btn_tpl, LANGS.en.btn_tpl].includes(text)) {
     const lines = CATEGORIES.map((c) => `• <b>${c.title}</b>`).join("\n");
-    return tgApi(env.MASTER_TOKEN, "sendMessage", {
+    return tgApi(masterToken(env), "sendMessage", {
       chat_id: chatId,
       text: `🧩 <b>101 PRIME TEMPLATES:</b>\n\n${lines}`,
       parse_mode: "HTML"
@@ -1373,7 +1380,7 @@ async function handleMasterBot(update, env, workerOrigin) {
     const curCount = Number(cntRow?.cnt || 0);
     const limit = sys.limits[plan.tier] ?? sys.limits.free;
     const expStr = plan.isAdmin ? "∞" : (plan.exp > 0 ? new Date(plan.exp).toLocaleString("uz-UZ") : "∞");
-    return tgApi(env.MASTER_TOKEN, "sendMessage", {
+    return tgApi(masterToken(env), "sendMessage", {
       chat_id: chatId,
       text:
         `👤 <b>PROFILE (PRIME SQL)</b>\n\n` +
@@ -1398,7 +1405,7 @@ async function handleMasterBot(update, env, workerOrigin) {
     const uCnt = await env.DB.prepare(`SELECT COUNT(*) AS c FROM users`).first();
     const bCnt = await env.DB.prepare(`SELECT COUNT(*) AS c FROM bots`).first();
     const oCnt = await env.DB.prepare(`SELECT (SELECT COUNT(*) FROM bot_orders) + COALESCE((SELECT SUM(order_count) FROM bots),0) AS c`).first();
-    return tgApi(env.MASTER_TOKEN, "sendMessage", {
+    return tgApi(masterToken(env), "sendMessage", {
       chat_id: chatId,
       text:
         `📊 <b>PRIME CLOUD SQL STATISTICS</b>\n\n` +
@@ -1412,12 +1419,12 @@ async function handleMasterBot(update, env, workerOrigin) {
   }
 
   if ([LANGS.uz.btn_guide, LANGS.ru.btn_guide, LANGS.en.btn_guide].includes(text)) {
-    return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: t(lang, "guide_text"), parse_mode: "HTML" });
+    return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: t(lang, "guide_text"), parse_mode: "HTML" });
   }
 
   if ([LANGS.uz.btn_help, LANGS.ru.btn_help, LANGS.en.btn_help].includes(text)) {
     await env.DB.prepare(`UPDATE users SET state = 'wait_support_msg' WHERE user_id = ?`).bind(userId).run();
-    return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: t(lang, "help_prompt") });
+    return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: t(lang, "help_prompt") });
   }
 
   if (text === LANGS.uz.btn_admin && userId === ADMIN_ID) {
@@ -1425,16 +1432,16 @@ async function handleMasterBot(update, env, workerOrigin) {
   }
 
   if (state === "wait_token") {
-    if (text === env.MASTER_TOKEN || !/^\d+:[A-Za-z0-9_-]+$/.test(text)) return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: t(lang, "invalid_token"), parse_mode: "HTML" });
+    if (text === masterToken(env) || !/^\d+:[A-Za-z0-9_-]+$/.test(text)) return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: t(lang, "invalid_token"), parse_mode: "HTML" });
     const me = await tgApi(text, "getMe");
     if (!me.ok) {
-      return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: t(lang, "invalid_token"), parse_mode: "HTML" });
+      return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: t(lang, "invalid_token"), parse_mode: "HTML" });
     }
     const existing = await env.DB.prepare("SELECT owner_id FROM bots WHERE bot_id = ?").bind(me.result.id).first();
-    if (existing && Number(existing.owner_id) !== userId) return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: "Bu bot boshqa hisobga ulangan." });
+    if (existing && Number(existing.owner_id) !== userId) return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: "Bu bot boshqa hisobga ulangan." });
     const wh = await tgApi(text, "setWebhook", { url: `${workerOrigin}/client-bot/${me.result.id}`, secret_token: await clientWebhookSecret(text) });
     if (!wh.ok) {
-      return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: "❌ Telegram API error. Try again." });
+      return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: "❌ Telegram API error. Try again." });
     }
 
     const botInfo = me.result;
@@ -1469,7 +1476,7 @@ async function handleMasterBot(update, env, workerOrigin) {
     if (!inserted.meta.changes) {
       const refreshed = await env.DB.prepare("UPDATE bots SET username = ?, token = ? WHERE bot_id = ? AND owner_id = ?").bind(botInfo.username, text, botInfo.id, userId).run();
       await env.DB.prepare("UPDATE users SET state = '' WHERE user_id = ?").bind(userId).run();
-      return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: refreshed.meta.changes ? "Bot qayta ulandi. Sozlamalar saqlandi." : "Bu bot boshqa hisobga ulangan." });
+      return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: refreshed.meta.changes ? "Bot qayta ulandi. Sozlamalar saqlandi." : "Bu bot boshqa hisobga ulangan." });
     }
     const feeActive = sys.bot_fee && sys.bot_fee !== "0" && userId !== ADMIN_ID;
     if (feeActive) {
@@ -1478,7 +1485,7 @@ async function handleMasterBot(update, env, workerOrigin) {
       await env.DB.prepare(`UPDATE users SET state = '' WHERE user_id = ?`).bind(userId).run();
     }
 
-    return tgApi(env.MASTER_TOKEN, "sendMessage", {
+    return tgApi(masterToken(env), "sendMessage", {
       chat_id: chatId,
       text: t(lang, "bot_connected", { username: botInfo.username }),
       parse_mode: "HTML"
@@ -1487,7 +1494,7 @@ async function handleMasterBot(update, env, workerOrigin) {
 }
 
 async function sendLanguagePicker(env, chatId) {
-  return tgApi(env.MASTER_TOKEN, "sendMessage", {
+  return tgApi(masterToken(env), "sendMessage", {
     chat_id: chatId,
     text: LANGS.uz.choose_lang,
     parse_mode: "HTML",
@@ -1510,7 +1517,7 @@ async function sendMainMenu(env, chatId, userId, lang) {
     [{ text: t(lang, "btn_lang") }]
   ];
   if (userId === ADMIN_ID) kb.push([{ text: LANGS.uz.btn_admin }]);
-  return tgApi(env.MASTER_TOKEN, "sendMessage", {
+  return tgApi(masterToken(env), "sendMessage", {
     chat_id: chatId,
     text: t(lang, "welcome"),
     parse_mode: "HTML",
@@ -1519,7 +1526,7 @@ async function sendMainMenu(env, chatId, userId, lang) {
 }
 
 async function sendTariffsMenu(env, chatId, sys, plan, lang) {
-  return tgApi(env.MASTER_TOKEN, "sendMessage", {
+  return tgApi(masterToken(env), "sendMessage", {
     chat_id: chatId,
     text:
       `💎 <b>TARIFLAR (1 KUNLIK VA 30 KUNLIK)</b>\n` +
@@ -1562,7 +1569,7 @@ async function sendAdminUsersList(chatId, env, page) {
   const chunk = res.results || [];
 
   if (!chunk.length) {
-    return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: "📭 SQL bazada hali foydalanuvchilar yo'q." });
+    return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: "📭 SQL bazada hali foydalanuvchilar yo'q." });
   }
 
   const rows = chunk.map((u) => {
@@ -1579,7 +1586,7 @@ async function sendAdminUsersList(chatId, env, page) {
   if (nav.length) rows.push(nav);
   rows.push([{ text: "🔍 Qidirish", callback_data: "adm_search_user" }, { text: "🔙 Admin Panel", callback_data: "adm_panel" }]);
 
-  return tgApi(env.MASTER_TOKEN, "sendMessage", {
+  return tgApi(masterToken(env), "sendMessage", {
     chat_id: chatId,
     text: `👥 <b>SQL Foydalanuvchilar (${total} ta)</b> — Sahifa ${safePage + 1}/${maxPage + 1}:`,
     parse_mode: "HTML",
@@ -1589,13 +1596,13 @@ async function sendAdminUsersList(chatId, env, page) {
 
 async function sendAdminUserCard(chatId, env, targetId) {
   const u = await getUserRow(env, targetId);
-  if (!u) return tgApi(env.MASTER_TOKEN, "sendMessage", { chat_id: chatId, text: "⚠️ User topilmadi." });
+  if (!u) return tgApi(masterToken(env), "sendMessage", { chat_id: chatId, text: "⚠️ User topilmadi." });
   const plan = resolveUserPlan(u);
   const botsRes = await env.DB.prepare(`SELECT username FROM bots WHERE owner_id = ?`).bind(Number(targetId)).all();
   const userBots = botsRes.results || [];
   const expStr = plan.isAdmin ? "Cheksiz" : (plan.exp > 0 ? new Date(plan.exp).toLocaleString("uz-UZ") : "Yo'q");
 
-  return tgApi(env.MASTER_TOKEN, "sendMessage", {
+  return tgApi(masterToken(env), "sendMessage", {
     chat_id: chatId,
     text:
       `👤 <b>PRIME USER KARTOCHKASI</b>\n\n` +
@@ -1639,7 +1646,7 @@ async function sendSuperAdminPanel(chatId, env, sys) {
   const uCnt = await env.DB.prepare(`SELECT COUNT(*) AS c FROM users`).first();
   const bCnt = await env.DB.prepare(`SELECT COUNT(*) AS c FROM bots`).first();
   const paidCnt = await env.DB.prepare(`SELECT COUNT(*) AS c FROM users WHERE tier != 'free' AND tier_exp > ?`).bind(Date.now()).first();
-  return tgApi(env.MASTER_TOKEN, "sendMessage", {
+  return tgApi(masterToken(env), "sendMessage", {
     chat_id: chatId,
     text:
       `👑 <b>BEKUZ PRIME ULTIMATE SUPER ADMIN</b>\n\n` +
@@ -1685,7 +1692,7 @@ async function sendTemplatePage(env, chatId, botId, catKey, page) {
   if (nav.length) rows.push(nav);
   rows.push([{ text: "🔙 Back", callback_data: `cfg:${botId}` }]);
 
-  return tgApi(env.MASTER_TOKEN, "sendMessage", {
+  return tgApi(masterToken(env), "sendMessage", {
     chat_id: chatId,
     text: `🧩 <b>${catInfo?.title || "Templates"}</b> (${safePage + 1}/${maxPage + 1}):`,
     parse_mode: "HTML",
