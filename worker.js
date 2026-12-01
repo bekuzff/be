@@ -607,24 +607,40 @@ async function masterWebhookSecret(env) {
   return env.WEBHOOK_SECRET || clientWebhookSecret("telegram-master:" + masterToken(env));
 }
 
-async function setupTelegram(env, origin) {
-  if (!masterToken(env)) return new Response("BOT_TOKEN qiymatini kiriting.", {status:503});
-  if (!env.DB) return new Response("DB bindingini bekuz_db bazasiga ulang.", {status:503});
+async function maintainWebhook(env, force = false) {
+  const token = masterToken(env);
+  if (!token || !env.DB) throw new Error("BOT_TOKEN va DB sozlamalarini tekshiring.");
+  const url = (env.WORKER_ORIGIN || TELEGRAM_WORKER_ORIGIN) + "/master";
   const secret = await masterWebhookSecret(env);
-  if (!/^[a-zA-Z0-9_-]{1,256}$/.test(secret)) return new Response("WEBHOOK_SECRET formati xato.", {status:503});
+  const fingerprint = await clientWebhookSecret(JSON.stringify([url, secret, token]));
   await ensureDB(env);
-  const lock = await env.DB.prepare("INSERT INTO sys_settings(k,v) VALUES('telegram_setup_time',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v WHERE CAST(v AS INTEGER)< ?").bind(String(Date.now()), Date.now()-15000).run();
-  if (!lock.meta.changes) return new Response("15 soniyadan keyin qayta tekshiring.", {status:429});
-  const result = await tgApi(masterToken(env), "setWebhook", {url: origin + "/master",secret_token:secret});
-  return new Response(result.ok ? "Webhook ulandi. Telegram botga /start yuboring." : "Telegram webhookni qabul qilmadi: " + (result.description || result.error_code), {status:result.ok ? 200 : 502,headers:{"cache-control":"no-store","content-type":"text/plain; charset=utf-8"}});
+  const stored = await env.DB.prepare("SELECT v FROM sys_settings WHERE k='master_webhook_version'").first();
+  const info = await tgApi(token, "getWebhookInfo");
+  if (!info.ok) throw new Error("Telegram bot tokenini tekshiring.");
+  if (force || stored?.v !== fingerprint || info.result.url !== url) {
+    const result = await tgApi(token, "setWebhook", {url, secret_token:secret});
+    if (!result.ok) throw new Error("Telegram webhookni qabul qilmadi: " + result.error_code);
+    await env.DB.prepare("INSERT OR REPLACE INTO sys_settings(k,v) VALUES('master_webhook_version',?)").bind(fingerprint).run();
+    return "✅ Webhook ulandi.";
+  }
+  return "✅ Webhook ulangan. Navbatdagi xabarlar: " + info.result.pending_update_count;
+}
+
+async function reportWebhook(env, chatId, force) {
+  let text;
+  try { text = await maintainWebhook(env, force); }
+  catch { text = "Webhook tekshirilmadi. Cloudflare sozlamalari va bot tokenini tekshiring."; }
+  return tgApi(masterToken(env), "sendMessage", {chat_id:chatId, text});
 }
 
 export default {
+  async scheduled(event, env) {
+    await maintainWebhook(env);
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     const workerOrigin = env.WORKER_ORIGIN || TELEGRAM_WORKER_ORIGIN;
     if (url.origin !== workerOrigin) return new Response("Not found", {status:404});
-    if (url.pathname === "/init" && ["GET","POST"].includes(request.method)) return setupTelegram(env, workerOrigin);
     if (request.method !== "POST") return new Response(null, {status:404});
 
     const update = await request.json().catch(() => null);
@@ -675,6 +691,11 @@ async function tgApi(token, method, body = {}) {
 async function handleMasterBot(update, env, workerOrigin) {
   const msg = update.message;
   const cb = update.callback_query;
+  if (msg?.from?.id === ADMIN_ID && msg.chat.type === "private" && msg.text === "/webhook") return reportWebhook(env, msg.chat.id, false);
+  if (cb?.from?.id === ADMIN_ID && cb.message?.chat.type === "private" && ["webhook_check", "webhook_reconnect"].includes(cb.data)) {
+    await tgApi(masterToken(env), "answerCallbackQuery", { callback_query_id:cb.id });
+    return reportWebhook(env, cb.message.chat.id, cb.data === "webhook_reconnect");
+  }
   const sys = await getSysCfg(env);
 
   if (cb) {
@@ -1658,6 +1679,7 @@ async function sendSuperAdminPanel(chatId, env, sys) {
     parse_mode: "HTML",
     reply_markup: {
       inline_keyboard: [
+        [{ text: "🔎 Webhook holati", callback_data: "webhook_check" }, { text: "🔄 Webhookni qayta ulash", callback_data: "webhook_reconnect" }],
         [{ text: "👥 Foydalanuvchilar", callback_data: "adm_users:0" }, { text: "🔍 User qidirish", callback_data: "adm_search_user" }],
         [{ text: "💳 Karta", callback_data: "adm_set_card" }, { text: "🔌 Bot ulash narxi", callback_data: "adm_set_botfee" }],
         [{ text: "⚡ 1 kunlik narxlar", callback_data: "adm_set_prices1" }, { text: "💰 30 kunlik narxlar", callback_data: "adm_set_prices30" }],
@@ -2965,6 +2987,7 @@ async function deployFromComputer() {
     if (!uuid.test(id)) throw new Error("bekuz_db ID qiymati yaroqsiz.");
     const config = {
       name, main: "worker.mjs", compatibility_date: "2026-04-01", keep_vars: true,
+      triggers: { crons: ["* * * * *"] },
       d1_databases: [{ binding: "DB", database_name: "bekuz_db", database_id: id }],
       durable_objects: { bindings: [{ name: "BOT_RUNTIME", class_name: "BotRuntime" }] },
       migrations: [{ tag: "bot-runtime-v1", new_sqlite_classes: ["BotRuntime"] }]
@@ -2980,9 +3003,7 @@ async function deployFromComputer() {
       console.log("BotFather bergan yangi master tokenni kiriting.");
       wrangler(["secret", "put", key]);
     }
-    const init = await fetch(TELEGRAM_WORKER_ORIGIN + "/init", {method:"POST", redirect:"error"});
-    if (!init.ok) throw new Error("Webhook ulanmagan. Deploy tarqalgach " + TELEGRAM_WORKER_ORIGIN + "/init ni bir marta oching.");
-    console.log("Webhook ulandi. Telegram botga /start yuboring.");
+    console.log("Avtomatik webhook tekshiruvi sozlandi. Telegram botga /start yuboring.");
   } finally {
 
     await fs.rm(temp, { recursive: true, force: true });
